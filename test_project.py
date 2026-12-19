@@ -145,6 +145,69 @@ class Rules(unittest.TestCase):
             self.assertRaises(SystemExit, V.read_labels, path)
 
 
+class V2Fixes(unittest.TestCase):
+    """Hoi quy cho cac loi tim thay khi doc ket qua that cua bo test (xem README, muc 'Ban v2')."""
+
+    def test_unit_aliases_seen_in_real_reports(self):
+        for unit, iid, factor in (("Ton of CO2 equivalent", "E1", 1), ("Ton of carbon dioxide", "E2", 1),
+                                  ("ton", "E6", 1), ("立方米", "E6", 1), ("萬立方米", "E6", 1e4),
+                                  ("Number of person", "S3", 1), ("噸二氧化碳當量", "E1", 1)):
+            got, known = V.unit_info(unit, iid)
+            self.assertTrue(known, unit)
+            self.assertAlmostEqual(got, factor, msg=unit)
+
+    def test_case_sensitive_units_are_not_guessed(self):
+        self.assertFalse(V.unit_info("MT CO2e", "E1")[1])   # metric tonne hay megatonne? khong doan
+        self.assertFalse(V.unit_info("mt CO2e", "E1")[1])
+        self.assertEqual(V.unit_info("Mt CO2e", "E1"), (1e6, True))
+        self.assertEqual(V.unit_info("ML", "E6"), (1e3, True))      # megalit
+        self.assertEqual(V.unit_info("mL", "E6"), (1e-6, True))     # millilit
+        self.assertFalse(V.unit_info("Ml", "E6")[1])
+
+    def test_unknown_unit_in_label_stops_program(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "l.csv")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("report_id,indicator_id,status,value,unit,page,note\nr,E1,DISCLOSED,12,MT CO2e,1,\n")
+            self.assertRaises(SystemExit, V.read_labels, path)
+
+    def test_zero_stated_in_words_passes_r4(self):
+        zero = V.split_number("0")
+        for ev in ("The Group did not have any work-related fatalities", "zero work-related fatalities",
+                   "二零二零年至二零二二年，本集團無因工亡故人數"):
+            self.assertTrue(V.r4_ok("0", zero, ev), ev)
+        for ev in ("No. of work-related fatalities", "B2.1 Number and rate of work-related fatalities"):
+            self.assertFalse(V.r4_ok("0", zero, ev), ev)   # "No." = Number; tieu de chi muc khong phai bang chung
+        self.assertFalse(V.r4_ok("5", V.split_number("5"), "zero work-related fatalities"))
+
+    def test_decimal_followed_by_space(self):
+        found = V.numbers_in("Purchased electricity 592. 34 93%")
+        self.assertIn(592.34, found)
+        self.assertIn(592.0, found)  # so goc van con
+
+    def test_numbers_printed_without_spaces(self):
+        n = V.split_number("9,241.3")
+        self.assertTrue(V.r4_ok("9,241.3", n, "tonne of CO2e9,241.310,424.4"))
+        self.assertFalse(V.r4_ok("9,241.3", n, "CO2e9,241.31"))                    # so khac, chi trung tien to
+        self.assertFalse(V.r4_ok("1", V.split_number("1"), "Scope1234,567"))        # so nguyen tran khong bao gio khop
+
+    def test_r3_default_is_strict(self):
+        self.assertLess(V.R3_SLACK, 0)
+
+    def test_r3_window_is_opt_in_and_still_catches_fabrication(self):
+        page = "Total energy consumption 2022 2021 2020 MWh 164,910 150,000 140,000 notes"
+        skipped = "Total energy consumption MWh 164,910"   # bo cot nam o giua
+        shuffled = "164,910 MWh Total energy consumption"  # doi thu tu
+        for ev in (skipped, shuffled):
+            self.assertFalse(V.r3_ok(ev, [page], -1), ev)
+            self.assertTrue(V.r3_ok(ev, [page], 30), ev)
+        self.assertFalse(V.r3_ok("Total energy consumption MWh 999,999", [page], 1000))  # token bia
+        far = "Total energy consumption " + "filler " * 200 + "MWh 164,910"
+        self.assertFalse(V.r3_ok(skipped, [far], 30))                                    # cac manh nam xa nhau
+        self.assertFalse(V.r3_ok("12", [page], 30))                                      # qua ngan
+        self.assertFalse(V.r3_ok(skipped, [page]))                                       # khong tham so -> mac dinh (chat)
+
+
 class EndToEnd(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -196,6 +259,9 @@ class EndToEnd(unittest.TestCase):
         got = {k: (self.summary[k]["b"], self.summary[k]["d"]) for k in
                ("only_R1", "only_R2", "only_R3", "only_R4")}
         self.assertEqual(got, {"only_R1": (1, 0), "only_R2": (0, 0), "only_R3": (1, 1), "only_R4": (0, 1)})
+
+    def test_summary_records_verifier_version(self):
+        self.assertEqual(self.summary["verifier"], {"version": V.VERIFIER_VERSION, "r3_slack": V.R3_SLACK})
 
     def test_resume_after_truncated_line(self):
         with open("raw.jsonl", encoding="utf-8") as f:

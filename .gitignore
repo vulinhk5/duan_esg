@@ -1,0 +1,10 @@
+# Moi truong ao: 8.000+ file, ~600 MB, chua file thuc thi rieng cua Windows. Tao lai bang `pip install -r requirements.txt`.
+.venv/
+venv/
+
+# Bo nho dem Python
+__pycache__/
+*.pyc
+
+# Ban sao luu do make_report.py tao khi cap nhat error_types.csv
+*.bak

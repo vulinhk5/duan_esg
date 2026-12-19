@@ -76,6 +76,12 @@ def build_context(pages, idx):
     return "\n\n".join(f"[PAGE {i + 1}]\n{pages[i][:MAX_CHARS]}" for i in idx)
 
 
+def chars_cut(pages, idx):
+    """So ky tu bi MAX_CHARS cat bo. Ban dau viec cat nay im lang: tren bo test, 23/168 prompt co trang bi cat
+    va 2 gia tri dung nam o phan bi cat (01681 E6, 3933 E5)."""
+    return sum(max(0, len(pages[i]) - MAX_CHARS) for i in idx)
+
+
 def model_digest(model):
     """Ma bam cua mo hinh (ke hoach muc 4 yeu cau ghi lai)."""
     import requests
@@ -183,6 +189,7 @@ def cmd_run(a):
                     continue
                 idx = retrieve(pages, iid)
                 ctx = build_context(pages, idx)
+                cut = chars_cut(pages, idx)
                 prompt = PROMPT.format(name=INDICATORS[iid][0], iid=iid, context=ctx)
                 est = estimate_tokens(prompt)
                 data, start = {}, time.time()
@@ -194,7 +201,7 @@ def cmd_run(a):
                                     "model_digest": digest, "options": OPTIONS,
                                     "retrieved_pages": [i + 1 for i in idx], "context": ctx,
                                     "prompt": prompt, "raw_response": resp,
-                                    "estimated_tokens": est,
+                                    "estimated_tokens": est, "chars_cut": cut,
                                     "prompt_eval_count": data.get("prompt_eval_count"),
                                     "time": datetime.datetime.now().isoformat(timespec="seconds"),
                                     "error": data.get("error"), "dry": a.dry}, ensure_ascii=False) + "\n")
@@ -205,6 +212,9 @@ def cmd_run(a):
                 if est > OPTIONS["num_ctx"] - 500:
                     print("  CANH BAO: prompt co the vuot num_ctx va bi Ollama cat am tham; "
                           "xem log Ollama (tim chu 'truncat').")
+                if cut:
+                    print(f"  CANH BAO: {cut} ky tu cua trang bi cat boi MAX_CHARS={MAX_CHARS}; "
+                          "gia tri o cuoi trang bang co the khong vao prompt.", flush=True)
                 if data.get("error"):
                     fails += 1
                     if fails >= MAX_CONSEC_FAILS:

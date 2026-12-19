@@ -1,0 +1,211 @@
+{
+  "V_full": {
+    "N": 162,
+    "a": 102,
+    "b": 37,
+    "c": 5,
+    "d": 18,
+    "D": {
+      "emitted": 162,
+      "correct": 139
+    },
+    "V": {
+      "emitted": 107,
+      "correct": 102
+    },
+    "Acc_out_D": 0.8580246913580247,
+    "Acc_out_V": 0.9532710280373832,
+    "Coverage_D": 1.0,
+    "Coverage_V": 0.6604938271604939,
+    "EBR": 0.782608695652174,
+    "FRR": 0.26618705035971224
+  },
+  "only_R1": {
+    "N": 162,
+    "a": 139,
+    "b": 0,
+    "c": 23,
+    "d": 0,
+    "D": {
+      "emitted": 162,
+      "correct": 139
+    },
+    "V": {
+      "emitted": 162,
+      "correct": 139
+    },
+    "Acc_out_D": 0.8580246913580247,
+    "Acc_out_V": 0.8580246913580247,
+    "Coverage_D": 1.0,
+    "Coverage_V": 1.0,
+    "EBR": 0.0,
+    "FRR": 0.0
+  },
+  "only_R2": {
+    "N": 162,
+    "a": 139,
+    "b": 0,
+    "c": 13,
+    "d": 10,
+    "D": {
+      "emitted": 162,
+      "correct": 139
+    },
+    "V": {
+      "emitted": 152,
+      "correct": 139
+    },
+    "Acc_out_D": 0.8580246913580247,
+    "Acc_out_V": 0.9144736842105263,
+    "Coverage_D": 1.0,
+    "Coverage_V": 0.9382716049382716,
+    "EBR": 0.43478260869565216,
+    "FRR": 0.0
+  },
+  "only_R3": {
+    "N": 162,
+    "a": 106,
+    "b": 33,
+    "c": 15,
+    "d": 8,
+    "D": {
+      "emitted": 162,
+      "correct": 139
+    },
+    "V": {
+      "emitted": 121,
+      "correct": 106
+    },
+    "Acc_out_D": 0.8580246913580247,
+    "Acc_out_V": 0.8760330578512396,
+    "Coverage_D": 1.0,
+    "Coverage_V": 0.7469135802469136,
+    "EBR": 0.34782608695652173,
+    "FRR": 0.23741007194244604
+  },
+  "only_R4": {
+    "N": 162,
+    "a": 133,
+    "b": 6,
+    "c": 17,
+    "d": 6,
+    "D": {
+      "emitted": 162,
+      "correct": 139
+    },
+    "V": {
+      "emitted": 150,
+      "correct": 133
+    },
+    "Acc_out_D": 0.8580246913580247,
+    "Acc_out_V": 0.8866666666666667,
+    "Coverage_D": 1.0,
+    "Coverage_V": 0.9259259259259259,
+    "EBR": 0.2608695652173913,
+    "FRR": 0.04316546762589928
+  },
+  "without_R1": {
+    "N": 162,
+    "a": 102,
+    "b": 37,
+    "c": 5,
+    "d": 18,
+    "D": {
+      "emitted": 162,
+      "correct": 139
+    },
+    "V": {
+      "emitted": 107,
+      "correct": 102
+    },
+    "Acc_out_D": 0.8580246913580247,
+    "Acc_out_V": 0.9532710280373832,
+    "Coverage_D": 1.0,
+    "Coverage_V": 0.6604938271604939,
+    "EBR": 0.782608695652174,
+    "FRR": 0.26618705035971224
+  },
+  "without_R2": {
+    "N": 162,
+    "a": 102,
+    "b": 37,
+    "c": 11,
+    "d": 12,
+    "D": {
+      "emitted": 162,
+      "correct": 139
+    },
+    "V": {
+      "emitted": 113,
+      "correct": 102
+    },
+    "Acc_out_D": 0.8580246913580247,
+    "Acc_out_V": 0.9026548672566371,
+    "Coverage_D": 1.0,
+    "Coverage_V": 0.6975308641975309,
+    "EBR": 0.5217391304347826,
+    "FRR": 0.26618705035971224
+  },
+  "without_R3": {
+    "N": 162,
+    "a": 133,
+    "b": 6,
+    "c": 9,
+    "d": 14,
+    "D": {
+      "emitted": 162,
+      "correct": 139
+    },
+    "V": {
+      "emitted": 142,
+      "correct": 133
+    },
+    "Acc_out_D": 0.8580246913580247,
+    "Acc_out_V": 0.9366197183098591,
+    "Coverage_D": 1.0,
+    "Coverage_V": 0.8765432098765432,
+    "EBR": 0.6086956521739131,
+    "FRR": 0.04316546762589928
+  },
+  "without_R4": {
+    "N": 162,
+    "a": 106,
+    "b": 33,
+    "c": 8,
+    "d": 15,
+    "D": {
+      "emitted": 162,
+      "correct": 139
+    },
+    "V": {
+      "emitted": 114,
+      "correct": 106
+    },
+    "Acc_out_D": 0.8580246913580247,
+    "Acc_out_V": 0.9298245614035088,
+    "Coverage_D": 1.0,
+    "Coverage_V": 0.7037037037037037,
+    "EBR": 0.6521739130434783,
+    "FRR": 0.23741007194244604
+  },
+  "excluded": {
+    "AMBIGUOUS": 5,
+    "NOT_APPLICABLE": 1,
+    "NO_LABEL": 0,
+    "label_without_output": []
+  },
+  "label_counts": {
+    "AMBIGUOUS": 5,
+    "DISCLOSED": 161,
+    "NOT_APPLICABLE": 1,
+    "NOT_DISCLOSED": 1
+  },
+  "D_unparseable": 0,
+  "D_missed": 0,
+  "model": "qwen2.5:7b-instruct",
+  "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "verifier": {
+    "version": "2.0",
+    "r3_slack": -1
+  }
+}

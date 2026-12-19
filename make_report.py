@@ -1,10 +1,15 @@
-import argparse, collections, csv, io, json, os, shutil, sys
+import argparse, collections, csv, io, json, math, os, shutil, sys
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-ERROR_TYPES = ["nham_nam_cot", "nham_chi_so", "sai_don_vi", "bia_gia_tri", "trich_dan_bia", "khac"]
+# Bo loai loi chinh thuc. 6 loai dau la ke hoach goc; cac loai sau xuat hien khi phan loai thu cong 23 ca loi
+# cua D. ERROR_ALIASES gop cac ten dong nghia de Bang 5 khong bi tach doi mot loai.
+ERROR_TYPES = ["nham_nam_cot", "nham_chi_so", "sai_don_vi", "bia_gia_tri", "trich_dan_bia", "khac",
+               "sai_thang_do", "loi_chuan_hoa_don_vi", "loi_dinh_dang_so", "lay_thanh_phan_thay_tong",
+               "chon_nham_nguon", "retrieval_miss"]
+ERROR_ALIASES = {"sai_cot_nam": "nham_nam_cot", "nham_chi_tieu": "nham_chi_so"}
 GROUPS = {"d": "D_sai_bi_chan", "c": "D_sai_lot_qua", "b": "loai_nham"}
 FIELDS = ["report_id", "indicator_id", "group", "label_value", "label_unit", "d_value", "d_unit",
           "failed_rules", "d_page", "evidence", "error_type", "explanation"]
@@ -21,6 +26,38 @@ def read_csv(path):
 
 def frac(num, den):
     return f"{num}/{den} ({num / den:.1%})" if den else f"{num}/{den} (không xác định)"
+
+
+def wilson(k, n, z=1.96):
+    """Khoang tin cay Wilson 95% cho ty le k/n."""
+    p, d = k / n, 1 + z * z / n
+    centre = p + z * z / (2 * n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return (centre - half) / d, (centre + half) / d
+
+
+def frac_ci(num, den):
+    if not den:
+        return f"{num}/{den} (không xác định)"
+    lo, hi = wilson(num, den)
+    return f"{num}/{den} ({num / den:.1%}; KTC 95% {lo:.1%}–{hi:.1%})"
+
+
+def canon(error_type):
+    t = (error_type or "").strip()
+    return ERROR_ALIASES.get(t, t)
+
+
+def derive_reports(pages_dir, only=None):
+    """Khi chua co notes/reports_list.csv: dung tam danh sach bao cao va so trang tu pages/*.json.
+    `only`: tap report_id cua ket qua dang bao cao (loai bao cao pilot va bao cao khong co nhan)."""
+    rows = []
+    if os.path.isdir(pages_dir):
+        for name in sorted(os.listdir(pages_dir)):
+            if name.endswith(".json") and (only is None or name[:-5] in only):
+                with open(os.path.join(pages_dir, name), encoding="utf-8") as f:
+                    rows.append({"report_id": name[:-5], "pages": len(json.load(f))})
+    return rows
 
 
 def md_table(head, rows):
@@ -61,14 +98,21 @@ def sync_error_file(path, pairs):
 
 def build_tables(summary, pairs, errors, reports):
     v = summary["V_full"]
-    out = ["# Bảng kết quả\n"]
+    ver = summary.get("verifier")
+    out = ["# Bảng kết quả\n",
+           (f"_Verifier v{ver['version']}, R3_SLACK = {ver['r3_slack']} "
+            f"({'chỉ đoạn liền mạch, như v1' if ver['r3_slack'] < 0 else 'cửa sổ token'})._\n")
+           if ver else "_Verifier: v1 (summary.json không ghi phiên bản)._\n"]
 
     out.append("## Bảng 1. Dữ liệu\n")
     head = ["report_id", "stock_code", "company", "sector", "size", "role", "pages"]
     if reports:
         out.append(md_table(head, [[r.get(h, "") for h in head] for r in reports]))
+        if not any(r.get("company") for r in reports):
+            out.append("_Chỉ có report_id và số trang (dựng tự động từ pages/). "
+                       "Điền notes/reports_list.csv để có công ty, ngành, quy mô._\n")
     else:
-        out.append("_Chưa có dòng nào trong notes/reports_list.csv._\n")
+        out.append("_Chưa có dòng nào trong notes/reports_list.csv và không thấy thư mục pages/._\n")
     counts = summary["label_counts"]
     out.append(md_table(["Nhãn", "Số cặp"], [[k, n] for k, n in counts.items()]
                         + [["Không có nhãn", summary["excluded"]["NO_LABEL"]]]))
@@ -76,15 +120,18 @@ def build_tables(summary, pairs, errors, reports):
     out.append("## Bảng 2. So sánh D và V\n")
     out.append(md_table(["Cấu hình", "Giá trị đưa ra", "Giá trị đúng", "Acc_out", "Coverage"], [
         [name, v[name]["emitted"], v[name]["correct"],
-         frac(v[name]["correct"], v[name]["emitted"]), frac(v[name]["emitted"], v["N"])]
+         frac_ci(v[name]["correct"], v[name]["emitted"]), frac_ci(v[name]["emitted"], v["N"])]
         for name in ("D", "V")]))
+    out.append("_KTC Wilson coi các cặp độc lập. Thực tế 6 chỉ số của cùng một báo cáo tương quan "
+               "(cùng bố cục, cùng đơn vị), nên khoảng thật rộng hơn; D và V cũng cùng một tập cặp "
+               "nên không so sánh hai khoảng bằng mắt._\n")
 
     out.append("## Bảng 3. Bảng 2×2, EBR và FRR\n")
     out.append(md_table(["", "V giữ lại", "V loại"], [
         ["D đúng", f"a = {v['a']}", f"b = {v['b']} (loại nhầm)"],
         ["D sai", f"c = {v['c']} (lọt qua)", f"d = {v['d']} (chặn được)"]]))
-    out.append(f"EBR = d/(c+d) = {frac(v['d'], v['c'] + v['d'])}; "
-               f"FRR = b/(a+b) = {frac(v['b'], v['a'] + v['b'])}; "
+    out.append(f"EBR = d/(c+d) = {frac_ci(v['d'], v['c'] + v['d'])}; "
+               f"FRR = b/(a+b) = {frac_ci(v['b'], v['a'] + v['b'])}; "
                f"N = {v['N']}; D bỏ sót {summary['D_missed']} cặp.\n")
 
     out.append("## Bảng 4. Theo từng luật (chỉ mô tả)\n")
@@ -98,13 +145,13 @@ def build_tables(summary, pairs, errors, reports):
 
     out.append("## Bảng 5. Phân loại lỗi của D\n")
     wrong = [e for e in errors if e["group"] in ("D_sai_bi_chan", "D_sai_lot_qua")]
-    by = collections.Counter((e["error_type"] or "(chưa phân loại)", e["group"]) for e in wrong)
+    by = collections.Counter((canon(e["error_type"]) or "(chưa phân loại)", e["group"]) for e in wrong)
     names = ERROR_TYPES + sorted({t for t, _ in by} - set(ERROR_TYPES))
     rows = [[t, by[t, "D_sai_bi_chan"], by[t, "D_sai_lot_qua"],
              by[t, "D_sai_bi_chan"] + by[t, "D_sai_lot_qua"]] for t in names]
     rows.append(["**Tổng**", v["d"], v["c"], v["c"] + v["d"]])
     out.append(md_table(["Loại lỗi", "Bị chặn (d)", "Lọt qua (c)", "Tổng"], rows))
-    missed = collections.Counter(e["error_type"] or "(chưa phân loại)" for e in errors if e["group"] == "bo_sot")
+    missed = collections.Counter(canon(e["error_type"]) or "(chưa phân loại)" for e in errors if e["group"] == "bo_sot")
     out.append(f"Bỏ sót (nhãn DISCLOSED, D không đưa ra giá trị; không nằm trong 2×2): "
                f"{sum(missed.values())}" + (f" {dict(missed)}" if missed else "") + ".\n")
 
@@ -178,6 +225,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("result_dir")
     ap.add_argument("--reports", default="notes/reports_list.csv")
+    ap.add_argument("--pages", default="pages", help="thu muc pages/*.json, dung de dung Bang 1 khi chua co --reports")
     a = ap.parse_args()
     summary_path = os.path.join(a.result_dir, "summary.json")
     if not os.path.exists(summary_path):
@@ -187,6 +235,9 @@ def main():
     pairs = read_csv(os.path.join(a.result_dir, "per_pair.csv"))
     errors = sync_error_file(os.path.join(a.result_dir, "error_types.csv"), pairs)
     reports = read_csv(a.reports) if os.path.exists(a.reports) else []
+    if not reports:
+        reports = derive_reports(a.pages, {p["report_id"] for p in pairs})
+        print(f"Khong co du lieu trong {a.reports}: Bang 1 dung tam tu {a.pages}/ ({len(reports)} bao cao).")
     with open(os.path.join(a.result_dir, "tables.md"), "w", encoding="utf-8") as f:
         f.write(build_tables(summary, pairs, errors, reports))
     figure_scatter(summary, os.path.join(a.result_dir, "hinh1.png"))
