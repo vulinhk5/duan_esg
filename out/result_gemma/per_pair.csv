@@ -1,0 +1,539 @@
+﻿report_id,indicator_id,excluded,label,label_value,label_unit,parse_ok,d_status,d_value,d_unit,d_unit_known,evidence,d_page,retrieved_pages,d_emits,d_correct,d_missed,R1,R2,R3,R4,V_emits,failed_rules,cell
+0003,E1,,DISCLOSED,1830000,tonnes CO2e,1,DISCLOSED,"2,503,000",tCO2e,1,"Our total scope 1 and 2 carbon emissions in 2022 were 2,503,000 tCO2e",20,18 20 46,1,0,0,PASS,PASS,PASS,PASS,1,,c
+0003,E2,,DISCLOSED,673000,tonnes CO2e,1,DISCLOSED,"2,503,000",tCO2e,1,"Our total scope 1 and 2 carbon emissions in 2022 were 2,503,000 tCO2e",20,18 20 46,1,0,0,PASS,PASS,PASS,PASS,1,,c
+0003,E5,AMBIGUOUS,AMBIGUOUS,,,1,DISCLOSED,6371045,GJ,1,"Total energy consumption 1) 2) 
+Electricity
+GJ
+338,941
+Naphtha
+GJ
+663,241
+Natural gas
+GJ
+4,910,984
+Synthetic natural gas and landfill gas
+GJ
+210,836
+Town gas
+GJ
+222,818
+Diesel
+GJ
+17,193
+Unleaded petrol
+GJ
+7,032
+Total energy consumption
+GJ
+6,371,045",17,17 43 46,1,0,0,PASS,PASS,FAIL,PASS,0,R3,
+0003,E6,AMBIGUOUS,AMBIGUOUS,,,1,DISCLOSED,"960,505",m3,1,"In 2022, Towngas achieved the target through various water management measures, including leakage management, process improvement and adoption of innovative technologies. In 
+2022, we renamed “Water consumption” to “Water withdrawal”, the definition remains unchange. 
+Water withdrawal 5) – from  
+municipal water supplies
+m3 (m3 per million MJ of 
+town gas) 960,505",17,17 43 46,1,0,0,PASS,PASS,FAIL,PASS,0,R3,
+0003,S1,AMBIGUOUS,AMBIGUOUS,,,1,DISCLOSED,2352,Number,1,"Total
+Full-time
+Number
+2,352",41,41 42 45,1,0,0,PASS,PASS,PASS,PASS,1,,
+0003,S3,,DISCLOSED,1,Number,1,DISCLOSED,0,(0),0,"Fatalities 5) Number (per 1,000,000 work-hours) 0 (0)",44,19 44 46,1,0,0,PASS,FAIL,PASS,PASS,0,R2,d
+01070,E1,,DISCLOSED,7672,tCO2e,1,DISCLOSED,"7,672",tCO2e,1,"Scope 1 (Direct greenhouse gas emissions) 7,672 tCO2e",35,35 48 51,1,1,0,PASS,PASS,PASS,PASS,1,,a
+01070,E2,,DISCLOSED,80873,tCO2e,1,DISCLOSED,"80,873",tCO2e,1,"Scope 2 (Energy indirect greenhouse gas 
+emissions) 
+80,873
+tCO2e",35,35 48 51,1,1,0,PASS,PASS,PASS,PASS,1,,a
+01070,E5,,DISCLOSED,181248,MWh,1,DISCLOSED,181248,MWh,1,"Total energy consumption21
+181,248
+",33,33 48 52,1,1,0,PASS,PASS,PASS,PASS,1,,a
+01070,E6,,DISCLOSED,801186,m3,1,DISCLOSED,"801,186",m3,1,"Total water consumption
+801,186
+m3",33,30 33 49,1,1,0,PASS,PASS,PASS,PASS,1,,a
+01070,S1,,DISCLOSED,24694,persons,1,DISCLOSED,"24,694",Persons,1,"Total number of 
+global employees
+24,694
+Persons",5,5 49 50,1,1,0,PASS,PASS,PASS,PASS,1,,a
+01070,S3,,DISCLOSED,0,persons,1,DISCLOSED,0,Number of person,1,"Number of work-related fatalities occurred in each of the past three years including the reporting year
+Number of work-related fatalities
+Number of person
+0",49,49 50 52,1,1,0,PASS,PASS,FAIL,PASS,0,R3,b
+01530,E1,,DISCLOSED,7257.23,tonnes CO2e,1,DISCLOSED,"7,257.23",Ton of CO2 equivalent,1,"Scope 1 GHG emissions
+Ton of CO2 
+equivalent
+6,516.09
+6,587.77
+7,257.23",71,70 71 72,1,1,0,PASS,PASS,PASS,PASS,1,,a
+01530,E2,,DISCLOSED,51660.09,tonnes CO2e,1,DISCLOSED,51660.09,Ton of CO2 equivalent,1,"Scope 2 GHG emissions
+Ton of CO2 equivalent
+51660.09",71,50 70 71,1,1,0,PASS,PASS,FAIL,PASS,0,R3,b
+01530,E5,,NOT_DISCLOSED,,,1,DISCLOSED,"52,875.43",MWh,1,"Power consumption (indirect energy)
+MWh
+51,489.08
+65,584.92
+52,875.43",70,54 55 70,1,0,0,PASS,PASS,PASS,PASS,1,,c
+01530,E6,,DISCLOSED,764245.29,tonnes,1,DISCLOSED,764245.29,ton,1,"Water consumption4
+ ton
+759,613.00
+779,970.90
+764,245.29",70,55 70 71,1,1,0,PASS,PASS,PASS,PASS,1,,a
+01530,S1,,DISCLOSED,5213,Person,1,DISCLOSED,"5,213",Person,1,"Total number of employees
+Person
+5,584
+5,292
+5,213",68,67 68 69,1,1,0,PASS,PASS,PASS,PASS,1,,a
+01530,S3,,DISCLOSED,0,Person,1,DISCLOSED,0,Person,1,"Work-related death toll
+Person
+1
+0
+0",68,67 68 69,1,1,0,PASS,PASS,PASS,PASS,1,,a
+01681,E1,,DISCLOSED,53214.68,Tonnes CO2e,1,DISCLOSED,"53,214.68",Tonnes CO2e,1,"Greenhouse Gas  Emissions (Scope 1）
+53,214.68",40,28 40 42,1,1,0,PASS,PASS,PASS,PASS,1,,a
+01681,E2,,DISCLOSED,18842.52,Tonnes CO2e,1,DISCLOSED,"72,057.20",Tonnes CO2e,1,"Total Greenhouse Gas Emissions (Scope 1 & Scope 2)
+72,057.20",40,28 40 42,1,0,0,PASS,PASS,FAIL,PASS,0,R3,d
+01681,E5,,DISCLOSED,89585.29,mWh,1,DISCLOSED,"89,585.29",mWh,1,"Total Energy Consumption 
+89,585.29",30,30 40 43,1,1,0,PASS,PASS,PASS,PASS,1,,a
+01681,E6,,DISCLOSED,368767.02,Tonnes,1,DISCLOSED,"180,763.12",Tonnes,1,"Wastewater Discharge
+Wastewater Processed
+180,763.12",40,31 40 43,1,0,0,PASS,PASS,PASS,PASS,1,,c
+01681,S1,,DISCLOSED,3009,Person,1,DISCLOSED,"3,009",employees,1,"As of end of the Reporting Period, the Group had a total of 3,009 employees",22,22 24 43,1,1,0,PASS,PASS,PASS,PASS,1,,a
+01681,S3,,DISCLOSED,0,Person,1,DISCLOSED,0,Person,1,"Number of Fatalities
+Employee
+0
+Person",41,10 41 43,1,1,0,PASS,PASS,PASS,PASS,1,,a
+01880,E1,,DISCLOSED,524.25,tCO2e,1,DISCLOSED,6,tCO2e,1,"Direct greenhouse gas emissions (Scope 1 emissions)
+6
+524.25
+tCO2e",39,39 42 50,1,0,0,PASS,PASS,PASS,PASS,1,,c
+01880,E2,,DISCLOSED,13985.59,tCO2e,1,DISCLOSED,"13,985.59",tCO2e,1,"Indirect greenhouse gas emissions (Scope 2 emissions)
+7
+13,985.59
+tCO2e",39,39 42 50,1,1,0,PASS,PASS,PASS,PASS,1,,a
+01880,E5,,DISCLOSED,26146.63,MWh,1,DISCLOSED,26146.63,MWh,1,"Comprehensive energy consumption
+26,146.63
+MWh",39,5 39 50,1,1,0,PASS,PASS,PASS,PASS,1,,a
+01880,E6,,DISCLOSED,156564.16,m3,1,DISCLOSED,"156,564.16",m3,1,"Water consumption
+156,564.16
+m3",39,38 39 50,1,1,0,PASS,PASS,PASS,PASS,1,,a
+01880,S1,,DISCLOSED,16808,employees,1,DISCLOSED,16808,employees,1,"There are 16,808 total employees as at the end of 2022",7,5 32 50,1,1,0,PASS,PASS,PASS,PASS,1,,a
+01880,S3,,DISCLOSED,0,Person,1,DISCLOSED,29,,1,"B2.1
+Number and rate of work-related fatalities occurred in each of the past three years including the reporting 
+year.",50,16 32 50,1,0,0,PASS,PASS,PASS,FAIL,0,R4,d
+0775,E1,,DISCLOSED,30517,tonne CO2e,1,DISCLOSED,"30,517",tonne CO2e,1,"Scope 1 GHG emissions	27,8533	30,5174",68,40 68 74,1,1,0,PASS,PASS,PASS,PASS,1,,a
+0775,E2,,DISCLOSED,16363,tonne CO2e,1,DISCLOSED,"16,363",tonne CO2e,1,"Scope 2 GHG emissions
+16,975
+16,363",68,40 68 74,1,1,0,PASS,PASS,PASS,PASS,1,,a
+0775,E5,,DISCLOSED,164910,'000 kWh,1,DISCLOSED,"164,910",’000 kWh,1,"Total
+164,910",40,40 41 68,1,1,0,PASS,PASS,PASS,PASS,1,,a
+0775,E6,,DISCLOSED,2074,'000 m3,1,DISCLOSED,2074,m3,1,"During the year, the Group’s operations consumed 2,074,000 m3 water",48,48 69 75,1,0,0,PASS,PASS,PASS,FAIL,0,R4,d
+0775,S1,,DISCLOSED,1334,persons,1,DISCLOSED,1252,,1,"Full-time: 1,252",54,54 56 71,1,0,0,PASS,PASS,PASS,PASS,1,,c
+0775,S3,,DISCLOSED,0,persons,1,DISCLOSED,0,Number,1,"Work-related 
+Fatalities in the 
+Past Three Years
+0",8,8 71 77,1,1,0,PASS,PASS,PASS,PASS,1,,a
+08328,E1,,DISCLOSED,112.3,tonne of CO2e,1,DISCLOSED,112.3,tonne of CO2e,1,"The amount of greenhouse gas emissions in 2022 and 2021:
+
+Key Performance Indicator
+Unit
+2022
+2021
+Total emissions of greenhouse gas
+ – Direct greenhouse gas 
+emissions(Note 1)
+tonne of CO2e
+112.3
+133.2",13,13 14 42,1,1,0,PASS,PASS,PASS,PASS,1,,a
+08328,E2,,DISCLOSED,9241.3,tonne of CO2e,1,DISCLOSED,9241.3,tonne of CO2e,1," – Indirect greenhouse gas emissions(Note 2) tonne of CO2e 9,241.3",13,13 14 42,1,1,0,PASS,PASS,PASS,PASS,1,,a
+08328,E5,,DISCLOSED,22478.5,MWh,1,DISCLOSED,"22,478.5",MWh,1,"Total volume of energy consumption
+MWh
+22,478.5",17,17 19 43,1,1,0,PASS,PASS,PASS,PASS,1,,a
+08328,E6,,DISCLOSED,116766.9,tonne,1,DISCLOSED,"116,766.9",tonne,1,"Total water consumption
+tonne
+116,766.9",17,17 19 43,1,1,0,PASS,PASS,PASS,PASS,1,,a
+08328,S1,,DISCLOSED,518,persons,1,DISCLOSED,27,,1,"As at 31 December 2022, the age distribution of the employees of the Group was mainly in the age group of 21-40, mainly comprising male employees, which was similar to that of last year. Based on the total number of staff on 31 December 2022, the overall employee turnover rate for the year was about 59% (2021: 70%).",28,28 33 35,1,0,0,PASS,PASS,FAIL,FAIL,0,R3|R4,d
+08328,S3,,DISCLOSED,0,persons,1,DISCLOSED,0,,1,The Group recorded no work-related fatalities in the past three years (including 2021).,33,23 33 45,1,1,0,PASS,PASS,PASS,PASS,1,,a
+0857,E1,,DISCLOSED,119.68,million tCO2e,1,DISCLOSED,119.68,million tCO2e,1,Direct GHG emissions (scope 1) 119.68,47,47 108 117,1,1,0,PASS,PASS,PASS,PASS,1,,a
+0857,E2,,DISCLOSED,40.88,million tCO2e,1,DISCLOSED,40.88,million tCO2e,1,Indirect GHG emissions (scope 2) 40.88 million tCO2e,47,47 108 117,1,1,0,PASS,PASS,PASS,PASS,1,,a
+0857,E5,AMBIGUOUS,AMBIGUOUS,,,1,DISCLOSED,"6,406","10,000 tons of standard coal",0,"Total energy consumption
+6 (10,000 tons of standard coal)
+6,406",108,108 116 118,1,0,0,PASS,FAIL,PASS,PASS,0,R2,
+0857,E6,,DISCLOSED,74688,10000 m3,1,DISCLOSED,746.88,million cubic meters,1,"In 2022, the total annual freshwater consumption of our Company was 746.88 million cubic meters",61,61 108 116,1,1,0,PASS,PASS,PASS,PASS,1,,a
+0857,S1,,DISCLOSED,39.84,10000 persons,1,DISCLOSED,107-108,"(10,000)",1,"The number of employees disclosed herein refers to the registered personnel employed by PetroChina Company Limited in 2022 who have signed labor contracts with the company, excluding labor dispatch, seasonal employment, temporary employment, and third-party personnel.",116,50 116 118,1,0,0,PASS,FAIL,PASS,FAIL,0,R2|R4,d
+0857,S3,,DISCLOSED,2,persons,1,DISCLOSED,2,persons,1,"Work-related fatalities (persons) 
+2
+2",107,107 113 116,1,1,0,PASS,PASS,PASS,PASS,1,,a
+1177,E1,,DISCLOSED,16093.26,tCO2e,1,DISCLOSED,"16,093.26",tCO2e,1,"GHG emissions (Scope 1)
+tCO2e
+16,093.26",45,6 45 52,1,1,0,PASS,PASS,PASS,PASS,1,,a
+1177,E2,,DISCLOSED,263917.64,tCO2e,1,DISCLOSED,"263,917.64",tCO2e,1,"GHG emissions (Scope 2)
+tCO2e
+263,917.64",45,6 45 52,1,1,0,PASS,PASS,PASS,PASS,1,,a
+1177,E5,,DISCLOSED,543982.98,MWh,1,DISCLOSED,"4,248,253.6",KWh,1,"During 2022 the total renewable energy consumption of the Group amounted to 4,248,253.6 KWh",6,6 45 52,1,0,0,PASS,PASS,FAIL,PASS,0,R3,d
+1177,E6,,DISCLOSED,3078142.24,Tons,1,DISCLOSED,"3,078,142.24",Tons,1,"Total water consumption
+Tons
+3,078,142.24",6,6 45 46,1,1,0,PASS,PASS,PASS,PASS,1,,a
+1177,S1,,DISCLOSED,26272,employees,1,DISCLOSED,"26,272",Person,1,"Total number of 
+employees
+26,272 Person",6,6 18 52,1,1,0,PASS,PASS,PASS,PASS,1,,a
+1177,S3,,DISCLOSED,1,Person,1,DISCLOSED,1,Person,1,"Indicator
+Unit
+2022
+2021
+2020
+Number of 
+work-related 
+fatalities
+Person
+1
+1
+1",76,40 52 53,1,1,0,PASS,PASS,PASS,PASS,1,,a
+1446,E1,,DISCLOSED,4401,tonnes CO2e,1,DISCLOSED,4401,tonnes of CO2-e,1,"Scope 1: Direct GHG emissions14  (tonnes of CO2-e) 2022 4,401",43,5 43 51,1,1,0,PASS,PASS,FAIL,PASS,0,R3,b
+1446,E2,,DISCLOSED,7543,tonnes CO2e,1,DISCLOSED,7543,tonnes of CO2-e,1,"Scope 2: Energy indirect GHG emissions15 (tonnes of CO2-e) 2022 7,543",43,5 43 51,1,1,0,PASS,PASS,FAIL,PASS,0,R3,b
+1446,E5,,DISCLOSED,31242,MWh,1,DISCLOSED,"31,242",MWh,1,"Total Energy Consumption
+31,242",51,44 46 51,1,1,0,PASS,PASS,FAIL,PASS,0,R3,b
+1446,E6,,DISCLOSED,279594,m3,1,DISCLOSED,"279,594",cubic meters,1,"Total water consumption
+cubic meters
+279,594",49,41 51 56,1,1,0,PASS,PASS,PASS,PASS,1,,a
+1446,S1,,DISCLOSED,864,persons,1,DISCLOSED,864,number,1,"Total Workforce
+864",52,52 53 54,1,1,0,PASS,PASS,PASS,PASS,1,,a
+1446,S3,,DISCLOSED,0,persons,1,DISCLOSED,0,null,0,"Number of work-related fatalities
+0",51,32 53 56,1,1,0,PASS,FAIL,PASS,PASS,0,R2,b
+1515,E1,,DISCLOSED,7507.73,Tonnes of CO2 equivalent,1,DISCLOSED,"7,507.73",Tonnes,1,"Direct emissions (Scope 1)
+直接排放（範圍1）
+7,507.73",24,24 25 77,1,1,0,PASS,PASS,PASS,PASS,1,,a
+1515,E2,,DISCLOSED,68146.52,Tonnes of CO2 equivalent,1,DISCLOSED,68146.52,Tonnes,1,"Indirect emissions (Scope 2)
+間接排放（範圍2）
+68,146.52",24,24 25 77,1,1,0,PASS,PASS,PASS,PASS,1,,a
+1515,E5,,DISCLOSED,89602.78,MWh,1,DISCLOSED,"89,602.78",MWh,1,"89,602.78MKh",29,29 30 78,1,1,0,PASS,PASS,PASS,PASS,1,,a
+1515,E6,,DISCLOSED,1890450,m3,1,DISCLOSED,"1,890,450",m3,1,"Consumption of fresh water
+新鮮水耗用量
+m3
+立方米
+1,890,450",29,29 31 78,1,1,0,PASS,PASS,PASS,PASS,1,,a
+1515,S1,,DISCLOSED,14533,Person,1,DISCLOSED,"14,533",Person,1,"Total number of employees8
+員工總人數8
+Person
+人
+14,533",36,36 38 53,1,1,0,PASS,PASS,PASS,PASS,1,,a
+1515,S3,,DISCLOSED,0,Person,1,DISCLOSED,0,人,1,"Work-related fatalities
+因工死亡員工人數
+Person
+人
+0",44,44 46 80,1,1,0,PASS,PASS,PASS,PASS,1,,a
+1518,E1,,DISCLOSED,874,tonnes CO2eq,0,,,,0,,,17 20 39,0,0,1,FAIL,,,,0,R1,
+1518,E2,,DISCLOSED,4145,tonnes CO2eq,0,,,,0,,,17 20 39,0,0,1,FAIL,,,,0,R1,
+1518,E5,,DISCLOSED,7789542,kWh,1,DISCLOSED,"7,789,542",kWh,1,"Total energy consumption5
+kWh
+7,789,542",21,19 21 40,1,1,0,PASS,PASS,PASS,PASS,1,,a
+1518,E6,,DISCLOSED,56525,cubic metres,1,DISCLOSED,"56,525",cubic metres,1,"Water consumption	cubic metres	56,525",21,20 21 40,1,1,0,PASS,PASS,PASS,PASS,1,,a
+1518,S1,,DISCLOSED,1246,persons,1,DISCLOSED,"1,246",persons,1,"Total number of 
+employees
+Total number of employees
+persons
+1,246",27,27 30 33,1,1,0,PASS,PASS,PASS,PASS,1,,a
+1518,S3,,DISCLOSED,0,persons,1,DISCLOSED,0,persons,1,"Number of work-related fatalities
+persons
+0",29,25 29 42,1,1,0,PASS,PASS,PASS,PASS,1,,a
+1925,E1,,DISCLOSED,21,t CO2e,1,DISCLOSED,21,t CO2e,1,"          Scope 1 – Direct Emissions 
+t CO2e 
+21",13,2 10 13,1,1,0,PASS,PASS,PASS,PASS,1,,a
+1925,E2,,DISCLOSED,2053,t CO2e,1,DISCLOSED,"2,053",t CO2e,1,"Scope 2 – Energy Indirect Emissions 					2,053 				1,947",13,9 10 13,1,1,0,PASS,PASS,FAIL,PASS,0,R3,b
+1925,E5,,DISCLOSED,13220,GJ,1,DISCLOSED,13220,GJ,1,"Total Energy Consumption
+GJ
+2022
+13,220",13,5 9 13,1,1,0,PASS,PASS,FAIL,PASS,0,R3,b
+1925,E6,,DISCLOSED,39731,m3,1,DISCLOSED,"39,731",m3,1,"Total Water Consumption 
+m3 
+39,731",13,8 9 13,1,1,0,PASS,PASS,PASS,PASS,1,,a
+1925,S1,,DISCLOSED,556,employees,1,DISCLOSED,556,employees,1,"As of 31 December, 2022, the Group has a total of 556 employees",18,9 18 21,1,1,0,PASS,PASS,PASS,PASS,1,,a
+1925,S3,,DISCLOSED,0,Person,1,DISCLOSED,0,,1,The Group did not have any work-related fatalities in the past 3 years of operations.,15,15 21 24,1,1,0,PASS,PASS,PASS,PASS,1,,a
+1952,E1,NOT_APPLICABLE,NOT_APPLICABLE,,,1,DISCLOSED,0,tCO2e.,1,No direct emissions derived from the Group’ operations.,9,8 9 30,1,0,0,PASS,PASS,PASS,FAIL,0,R4,
+1952,E2,,DISCLOSED,592.34,tCO2e,1,DISCLOSED,592. 34,tCO2e.,1,"Scope 2
+Energy indirect emissions
+Purchased electricity
+592. 34",9,8 9 30,1,0,0,PASS,FAIL,PASS,FAIL,0,R2|R4,d
+1952,E5,,DISCLOSED,1019517,kWh,1,DISCLOSED,"1,019,517","Kilowatt-hour (""kWh"")",0,"The total energy consumption of the Group was 1,019,517 Kilowatt-hour (“kWh”),",12,9 12 13,1,0,0,PASS,FAIL,PASS,PASS,0,R2,d
+1952,E6,,DISCLOSED,529.9,m3,1,DISCLOSED,529.9,m3,1,The total water consumption for the Group was 529. 9 m3,13,13 14 30,1,1,0,PASS,PASS,PASS,PASS,1,,a
+1952,S1,,DISCLOSED,365,Person,1,DISCLOSED,365,employees,1,"As of 31 December 2022, the Group had a total number of 365 employees.",17,17 23 24,1,1,0,PASS,PASS,PASS,PASS,1,,a
+1952,S3,,DISCLOSED,0,Person,1,DISCLOSED,0,,1,"Table 9 Number of Work-Related Fatality and fatality rate, Injury Cases, Lost Days
+2022
+2021
+2020
+Number of work-related fatalities
+0
+0
+0",22,17 22 31,1,1,0,PASS,PASS,PASS,PASS,1,,a
+2219,E1,,DISCLOSED,603.84,tons CO2e,1,DISCLOSED,603.84,tons CO2e,1,"Scope I GHG emissions3
+tons CO2e
+603.84",30,27 30 32,1,1,0,PASS,PASS,PASS,PASS,1,,a
+2219,E2,,DISCLOSED,3517.7,tons CO2e,1,DISCLOSED,"3,517.70",tons CO2e,1,"Scope II GHG emissions
+tons CO2e
+1,089.00
+3,517.70",26,26 30 32,1,1,0,PASS,PASS,PASS,PASS,1,,a
+2219,E5,,DISCLOSED,5579.72,MWh,1,DISCLOSED,"5,579.72",MWh,1,"Total energy consumption
+MWh
+2021
+2022
+Total energy consumption
+5,579.72",26,26 30 33,1,1,0,PASS,PASS,FAIL,PASS,0,R3,b
+2219,E6,,DISCLOSED,101868.4,m3,1,DISCLOSED,"101,868.40",m3,1,"Total water consumption
+m3
+2021 
+2022
+Total water consumption
+ m3
+50,497.50
+101,868.40",26,26 30 33,1,1,0,PASS,PASS,FAIL,PASS,0,R3,b
+2219,S1,,DISCLOSED,2162,Person,1,DISCLOSED,"2,162",Person,1,"Total number of employees
+Person
+2,162",31,31 32 33,1,1,0,PASS,PASS,PASS,PASS,1,,a
+2219,S3,,DISCLOSED,0,Person,1,DISCLOSED,0,Person,1,"Number of work-related fatalities in the past  
+three years (2020, 2021, 2022)
+Person
+0",32,12 32 33,1,1,0,PASS,PASS,PASS,PASS,1,,a
+2393,E1,,DISCLOSED,700.88,tonnes CO2e,1,DISCLOSED,700.88,tonnes of CO2e,1,"Total Greenhouse Gas Emissions (Scope 1 Direct Emissions) 
+ (tonnes of CO2e) 700.88",76,73 76 80,1,1,0,PASS,PASS,PASS,PASS,1,,a
+2393,E2,,DISCLOSED,2304.25,tonnes CO2e,1,DISCLOSED,2304.25,tonnes of CO2e,1,"Total Greenhouse Gas Emissions (Scope 2 Indirect Emissions)  (tonnes of CO2e) 2,304.25",76,73 76 80,1,1,0,PASS,PASS,PASS,PASS,1,,a
+2393,E5,,DISCLOSED,3776.84,MWh,1,DISCLOSED,"3,776.84",MegaWatt-hours,1,"Total Energy Consumption (MegaWatt-hours)
+3,776.84",76,76 80 81,1,1,0,PASS,PASS,PASS,PASS,1,,a
+2393,E6,,DISCLOSED,25602.45,m3,1,DISCLOSED,"25,602.45",cubic meters,1,"Total Water Consumption (cubic meters) 25,602.45",76,35 76 81,1,1,0,PASS,PASS,PASS,PASS,1,,a
+2393,S1,,DISCLOSED,506,Person,1,DISCLOSED,506,,1,"Total number of employees
+506",75,59 75 83,1,1,0,PASS,PASS,PASS,PASS,1,,a
+2393,S3,,DISCLOSED,0,Person,1,DISCLOSED,0,,1,"Number of work-related fatalities
+0",75,58 75 85,1,1,0,PASS,PASS,PASS,PASS,1,,a
+2678,E1,,DISCLOSED,100833,tCO2e,1,DISCLOSED,"100,833",tCO2e,1,"2022
+100,833
+59,682
+15,557
+tCO2e
+範疇一：直接排放",23,23 35 79,1,1,0,PASS,PASS,FAIL,PASS,0,R3,b
+2678,E2,,DISCLOSED,1322323,tCO2e,1,DISCLOSED,1322323,tCO2e,1,"Scope 2: energy indirect emissions
+1,322,323",23,23 35 79,1,1,0,PASS,PASS,PASS,PASS,1,,a
+2678,E5,,DISCLOSED,2578566,MWh,1,DISCLOSED,"2,578,566",MWh,1,"Total energy consumption 2,578,566",34,24 25 34,1,1,0,PASS,PASS,PASS,PASS,1,,a
+2678,E6,,DISCLOSED,9050271,Tonne,1,DISCLOSED,"9,050,271",Tonne,1,"Water consumption1
+水資源消耗1
+Total water consumption
+總用水量
+9,050,271",35,25 35 80,1,1,0,PASS,PASS,PASS,PASS,1,,a
+2678,S1,,DISCLOSED,23472,persons,1,DISCLOSED,23472,,1,"As of 31 December 2022, the total number of employees of the subsidiaries within the scope of the ESG Report was: Full-time 23,472",59,56 59 81,1,1,0,PASS,PASS,FAIL,PASS,0,R3,b
+2678,S3,,DISCLOSED,0,persons,1,DISCLOSED,0,people,1,二零二零年至二零二二年，本集團無因工亡故人數。,68,7 68 82,1,1,0,PASS,PASS,FAIL,PASS,0,R3,b
+3686,E1,,DISCLOSED,718.52,tonnes CO2e,1,DISCLOSED,718.52,Ton of carbon dioxide,1,"Scope 1 (carbon dioxide equivalent emissions)
+Ton of carbon dioxide
+718.52",62,62 63 67,1,1,0,PASS,PASS,PASS,PASS,1,,a
+3686,E2,,DISCLOSED,5810.32,tonnes CO2e,1,DISCLOSED,"5,810.32",Ton of carbon dioxide,1,"Scope 2 (carbon dioxide equivalent emissions)
+Ton of carbon dioxide
+5,810.32",62,62 63 67,1,1,0,PASS,PASS,PASS,PASS,1,,a
+3686,E5,,DISCLOSED,47707.78,GJ,1,DISCLOSED,"47,707.78",Gigajoule,0,"Total energy consumption
+Gigajoule
+47,707.78",62,62 63 68,1,0,0,PASS,FAIL,PASS,PASS,0,R2,d
+3686,E6,,DISCLOSED,163975.22,m3,1,DISCLOSED,"163,975.22",Cubic meter,1,"Water consumption
+Cubic meter
+163,975.22
+Water consumption intensity
+Cubic meter/RMB’000 operating ",62,47 62 68,1,1,0,PASS,PASS,PASS,PASS,1,,a
+3686,S1,,DISCLOSED,630,Person,1,DISCLOSED,630,Person,1,"Total number of employees
+Person
+630",63,63 64 65,1,1,0,PASS,PASS,PASS,PASS,1,,a
+3686,S3,,DISCLOSED,0,Person,1,DISCLOSED,0,Person,1,"B2.1  Number and rate of work-related fatalities occurred in each of the past three years including the 
+reporting year1
+Number of work-related fatalities
+Person
+0",64,64 65 69,1,1,0,PASS,PASS,PASS,PASS,1,,a
+3759,E1,,DISCLOSED,19261.36,tCO2e,1,DISCLOSED,"183,166.48",tCO2e,1,"Total GHG emissions (Scope 1 + Scope 2) 
+tCO2e 183,166.48",91,83 91 104,1,0,0,PASS,PASS,PASS,PASS,1,,c
+3759,E2,,DISCLOSED,163905.13,tCO2e,1,DISCLOSED,163905.13,tCO2e,1,"Scope 2: Indirect GHG emissions
+tCO2e
+163,905.13",91,83 91 104,1,1,0,PASS,PASS,PASS,PASS,1,,a
+3759,E5,AMBIGUOUS,AMBIGUOUS,,,1,DISCLOSED,"61,341.60",tce,0,"Comprehensive energy consumption
+tce
+61,341.60",91,91 98 105,1,0,0,PASS,FAIL,PASS,PASS,0,R2,
+3759,E6,,DISCLOSED,1710203.52,tonnes,1,DISCLOSED,"1,710,203.52",tonnes,1,"Total water consumption
+t tonnes
+2022
+1,710,203.52",99,96 98 99,1,1,0,PASS,PASS,FAIL,PASS,0,R3,b
+3759,S1,,DISCLOSED,19481,person,1,DISCLOSED,"19,481",person,1,"Total number of employees
+person
+19,481",66,61 66 74,1,1,0,PASS,PASS,PASS,PASS,1,,a
+3759,S3,,DISCLOSED,0,Person,1,DISCLOSED,0,person,1,"Number of work-related fatalities
+person
+0",77,66 77 106,1,1,0,PASS,PASS,PASS,PASS,1,,a
+3869,E1,,DISCLOSED,2470.49,tCO2e,1,DISCLOSED,"2,470.49",tCO2e,1,"Direct GHG emissions (Scope 1)
+tCO2e
+2,470.49",11,10 11 32,1,1,0,PASS,PASS,PASS,PASS,1,,a
+3869,E2,,DISCLOSED,15402.70,tCO2e,1,DISCLOSED,"15,402.70",tCO2e,1,"Indirect GHG emissions (Scope 2)	tCO2e	15,402.70",11,10 11 32,1,1,0,PASS,PASS,PASS,PASS,1,,a
+3869,E5,,DISCLOSED,24776.03,MWh,1,DISCLOSED,"24,776.03",MWh,1,"During the Reporting Period, the Group consumed a total of 24,776. 03 MWh of energy.",15,14 15 32,1,1,0,PASS,PASS,PASS,PASS,1,,a
+3869,E6,,DISCLOSED,419718.00,m3,1,DISCLOSED,"419,718.00",m3,1,"During the Reporting Period, the water consumption performance is summarised below:
+Unit	2022	2021
+Water Consumption	m3	419,718.00	883,106. 36",16,11 15 16,1,1,0,PASS,PASS,PASS,PASS,1,,a
+3869,S1,,DISCLOSED,3265,persons,1,DISCLOSED,"3,265",all full-time,0,"As of 31 December 2022, the total number of employees in the reporting scope was 3,265, all full-time.",20,13 20 23,1,1,0,PASS,FAIL,PASS,PASS,0,R2,b
+3869,S3,,DISCLOSED,0,persons,1,DISCLOSED,0,,1,The Group has achieved zero work-related fatalities for three consecutive years (including the Reporting Period).,21,20 21 34,1,1,0,PASS,PASS,PASS,PASS,1,,a
+3933,E1,,DISCLOSED,965987,tonnes CO2e,0,,,,0,,,67 94 95,0,0,1,FAIL,,,,0,R1,
+3933,E2,,DISCLOSED,247666,tonnes CO2e,1,DISCLOSED,"247,666",tones of CO2e,0,"Scope 2 – energy indirect emission 247,666",94,67 94 95,1,1,0,PASS,FAIL,FAIL,PASS,0,R2|R3,b
+3933,E5,,DISCLOSED,3256904,MWh,1,DISCLOSED,280070,kWh,1,"Total direct and/or indirect energy consumption (e.g. electricity, gas or oil) by type (in thousands of kWh) and intensity (e.g. per unit of production, per facility). 280,070",95,68 95 96,1,0,0,PASS,PASS,FAIL,PASS,0,R3,d
+3933,E6,,DISCLOSED,4970837,m3,1,DISCLOSED,"13,286,551",cubic meters,1,"Amount of Water
+(Cubic Metre)
+2022
+13,286,551",73,72 73 95,1,0,0,PASS,PASS,FAIL,PASS,0,R3,d
+3933,S1,,DISCLOSED,14410,employees,1,DISCLOSED,"14,410",employees,1,"As at 31 December 2022, the Group employed 14,410 employees",93,93 94 97,1,1,0,PASS,PASS,PASS,PASS,1,,a
+3933,S3,,DISCLOSED,0,Person,1,DISCLOSED,0,,1,"During the Year, the Group did not have any work-related fatalities",94,93 94 97,1,1,0,PASS,PASS,PASS,PASS,1,,a
+6078,E1,,DISCLOSED,1793.4,tCO2e,1,DISCLOSED,"1,793.4",tCO2e,1,"Scope 13（(Direct Emissions) tCO2e 1,793.4",18,17 18 71,1,1,0,PASS,PASS,PASS,PASS,1,,a
+6078,E2,,DISCLOSED,23263.3,tCO2e,1,DISCLOSED,"23,263.3",tCO2e,1,"Table 1 — Total Emissions of the Group by Category in FY20226
+Scope 24 
+(Indirect Emissions from 
+Energy Consumption)
+tCO2e
+23,263.3",18,18 19 71,1,1,0,PASS,PASS,FAIL,PASS,0,R3,b
+6078,E5,,DISCLOSED,49288,thousand kWh,1,DISCLOSED,"49,288.0",Thousand kWh,1,"Table 2 — Total Consumption of Major Resources by the Group in FY20223
+Total
+Thousand kWh
+49,288.0",22,22 27 72,1,1,0,PASS,PASS,FAIL,PASS,0,R3,b
+6078,E6,,DISCLOSED,882510,m3,1,DISCLOSED,"882,510",m3,1,"Table 2 — Total Consumption of Major Resources by the Group in FY20223
+Water
+Water
+m3
+882,510",22,18 22 72,1,1,0,PASS,PASS,FAIL,PASS,0,R3,b
+6078,S1,,DISCLOSED,5816,employees,1,DISCLOSED,"5,816",Number of Employees,1,"As at December 31, 2022, the Group had a total of 5,816 employees, including 1,739 male employees and 4,077 female employees, all located in Mainland China.",30,30 43 73,1,1,0,PASS,PASS,PASS,PASS,1,,a
+6078,S3,,DISCLOSED,0,Person,1,DISCLOSED,0,,1,"Table 5 — ⁣Number and Rate of Work-related Fatalities of the Group in the Past Three Financial 
+Years1
+Year
+FY2022
+FY2021
+FY2020
+Number of work-related fatalities
+0
+0
+0",41,41 73 74,1,1,0,PASS,PASS,PASS,PASS,1,,a
+6823,E1,,DISCLOSED,3866,tCO2e,1,DISCLOSED,"3,866",tCO2e,1,"3,866 tCO2e",60,47 60 68,1,1,0,PASS,PASS,FAIL,PASS,0,R3,b
+6823,E2,,DISCLOSED,157632,tCO2e,1,DISCLOSED,"157,632",tCO2e,1,"Indirect GHG emissions (Scope 2)21
+222,658
+184,466
+157,632",60,47 60 68,1,1,0,PASS,PASS,PASS,PASS,1,,a
+6823,E5,,DISCLOSED,1169348,GJ,1,DISCLOSED,1169348,GJ,1,"Total energy consumption
+GJ
+2020
+2021
+2022
+Change 
+(2022 vs 
+2021)
+1,311,591
+1,284,223
+1,169,348 
+-8.95%",59,47 59 69,1,1,0,PASS,PASS,FAIL,PASS,0,R3,b
+6823,E6,,DISCLOSED,328670,m3,1,DISCLOSED,328670,m3,1,"Total water consumption24
+m3
+337,600
+363,045
+328,670
+-9.47%",60,47 60 69,1,1,0,PASS,PASS,PASS,PASS,1,,a
+6823,S1,,DISCLOSED,16015,persons,1,DISCLOSED,"16,015",number,1,"Total workforce31
+number
+17,117 
+16,761 
+16,015",62,62 63 66,1,1,0,PASS,PASS,PASS,PASS,1,,a
+6823,S3,,DISCLOSED,0,persons,1,DISCLOSED,0,number,1,"Work-related fatalities reported
+number
+0",65,65 70 77,1,1,0,PASS,PASS,PASS,PASS,1,,a
+6855,E1,,DISCLOSED,1329,tCO2e,1,DISCLOSED,"1,329.00",tCO2e,1,"Greenhouse gas emissions (scope 1) 7.67 1,329.00 tCO2e",44,44 69 73,1,1,0,PASS,PASS,PASS,PASS,1,,a
+6855,E2,,DISCLOSED,4078.98,tCO2e,1,DISCLOSED,"4,078.98",tCO2e,1,"Greenhouse gas emissions (scope 2) 934.43 4,078.98 tCO2e",44,44 69 73,1,1,0,PASS,PASS,PASS,PASS,1,,a
+6855,E5,,DISCLOSED,12652192.95,kWh,1,DISCLOSED,"12,652,192.95",kWh,1,"Table: Energy Consumption and Greenhouse Gas Emissions of 
+Ascentage Pharma in 2021 and 2022
+Total integrated energy consumption6
+1,357,862.89
+12,652,192.95
+kWh",44,44 69 74,1,1,0,PASS,PASS,FAIL,PASS,0,R3,b
+6855,E6,,DISCLOSED,94968,tonnes,1,DISCLOSED,"94,968.00",ton,1,"Table: Consumption of Water Resources of Ascentage Pharma in 2021 and 2022
+Indicator
+2021
+2022
+Unit
+ 
+Total water consumption7
+4,322.10
+94,968.00
+ton",45,44 45 69,1,1,0,PASS,PASS,PASS,PASS,1,,a
+6855,S1,,DISCLOSED,580,person,1,DISCLOSED,613,person,1,"Total number of employees
+613",71,57 71 75,1,0,0,PASS,PASS,PASS,PASS,1,,c
+6855,S3,,DISCLOSED,0,person,1,DISCLOSED,0,person,1,"Number of work-related fatalities
+0
+person",72,54 72 75,1,1,0,PASS,PASS,FAIL,PASS,0,R3,b
+698,E1,,DISCLOSED,5372.27,tonnes CO2e,1,DISCLOSED,"5,372.27",Tonnes CO2e,1,"Direct emissions (Scope 1)11
+Tonnes CO2e
+5,372.27",75,19 67 75,1,1,0,PASS,PASS,PASS,PASS,1,,a
+698,E2,,DISCLOSED,176771.38,tonnes CO2e,1,DISCLOSED,"182,143.65",tonnes CO2e,1,"Total GHG emissions (Scope 1 and 2) Tonnes CO2e
+182,143.65",75,19 67 75,1,0,0,PASS,PASS,PASS,PASS,1,,c
+698,E5,,DISCLOSED,350925.51,MWh,1,DISCLOSED,"350,925.51",MWh,1,"During the Year, the Group’s total energy consumption was 350,925.51 MWh",75,73 74 75,1,1,0,PASS,PASS,PASS,PASS,1,,a
+698,E6,,DISCLOSED,2474068.09,m3,1,DISCLOSED,"2,474,068.09",m3,1,"During the Year, water consumption of the Group is as follows:
+Water consumption
+Unit
+2022
+2021
+Change
+
+Total water consumption
+m3
+2,474,068.09
+3,882,192.80
+-36%",72,68 71 72,1,1,0,PASS,PASS,PASS,PASS,1,,a
+698,S1,,DISCLOSED,17680,persons,1,DISCLOSED,17680,employees,1,"As of December 31, 2022, the Group had 17,680 employees in total",35,35 36 52,1,1,0,PASS,PASS,PASS,PASS,1,,a
+698,S3,,DISCLOSED,1,persons,1,DISCLOSED,1,,1,"Number of work-related fatalities
+1
+0
+0",41,12 41 52,1,1,0,PASS,PASS,PASS,PASS,1,,a
+8035,E1,,DISCLOSED,888280,kgCO2e,1,DISCLOSED,"888,280",kg,0,"Scope 1
+CO2e (kg)
+888,280",22,19 22 43,1,0,0,PASS,FAIL,PASS,PASS,0,R2,d
+8035,E2,,DISCLOSED,685357,kgCO2e,1,DISCLOSED,"685,357",CO2e (kg),1,"Table 3-3: Emissions
+Unit
+FY2022
+FY2022 
+Intensity
+FY2021
+FY2021 
+Intensity
+GHG Emissions
+CO2e (kg)
+1,573,637
+9,654
+1,621,865
+8,911
+Scope 2
+CO2e (kg)
+685,357
+4,205
+661,405
+3,634",22,19 22 43,1,1,0,PASS,PASS,FAIL,PASS,0,R3,b
+8035,E5,,DISCLOSED,5415457,kWh,1,DISCLOSED,"5,415,457",kWh,1,"Total Energy Consumption
+kWh
+5,415,457",25,12 25 44,1,1,0,PASS,PASS,PASS,PASS,1,,a
+8035,E6,,DISCLOSED,6352,m3,1,DISCLOSED,"6,352",m3,1,"Total Water Consumed: 6,352 m3",12,12 25 44,1,1,0,PASS,PASS,FAIL,PASS,0,R3,b
+8035,S1,,DISCLOSED,179,persons,1,DISCLOSED,179,,1,"Table 4-5: Our Workforce
+FY2022
+Total Number of Full-Time Employees
+179",31,31 32 45,1,1,0,PASS,PASS,PASS,PASS,1,,a
+8035,S3,,DISCLOSED,0,persons,1,DISCLOSED,0,,1,"FY2022
+No. of Work-Related Fatalities
+0",28,12 28 45,1,1,0,PASS,PASS,PASS,PASS,1,,a
+8426,E1,,DISCLOSED,0,tonnes CO2e,1,DISCLOSED,0.00,tonnes CO2-e,1,"Scope 1 emissions
+0.00
+tonnes CO2-e",100,95 100 102,1,1,0,PASS,PASS,PASS,PASS,1,,a
+8426,E2,,DISCLOSED,409.76,tonnes CO2e,1,DISCLOSED,409.76,tonnes CO2-e,1,"Scope 2 emissions
+409.76
+tonnes CO2-e",100,95 100 102,1,1,0,PASS,PASS,PASS,PASS,1,,a
+8426,E5,,DISCLOSED,646.42,MWh,1,DISCLOSED,646.42,MWh,1,"Total energy consumption
+646.42
+MWh",100,95 100 103,1,1,0,PASS,PASS,PASS,PASS,1,,a
+8426,E6,,DISCLOSED,3261.71,m3,1,DISCLOSED,"3,261.71",m3,1,"Excluding the amount of water consumption at the headquarter office1, a total of 3,261.71 m3 of freshwater was consumed by the Group during the reporting year.",96,96 100 103,1,1,0,PASS,PASS,PASS,PASS,1,,a
+8426,S1,,DISCLOSED,1339,employees,1,DISCLOSED,1339,employees,1,"As at 31 December 2022, the Group had a total of 1,339 employees (2021: 2,264 employees).",6,6 100 101,1,1,0,PASS,PASS,PASS,PASS,1,,a
+8426,S3,,DISCLOSED,0,Person,1,DISCLOSED,0,,1,"Number of work-related fatalities
+0",101,91 101 104,1,1,0,PASS,PASS,PASS,PASS,1,,a
+9906,E1,,DISCLOSED,2871.31,tonnes,1,DISCLOSED,"2,871.31",tonnes,1,"Direct emissions (Scope 1) (tonnes) 2,871.31",15,15 17 31,1,1,0,PASS,PASS,PASS,PASS,1,,a
+9906,E2,,DISCLOSED,8649.40,tonnes,1,DISCLOSED,"8,649.40",tonnes,1,"Indirect emissions (Scope 2) (tonnes)
+8,649.40",15,14 15 31,1,1,0,PASS,PASS,PASS,PASS,1,,a
+9906,E5,,DISCLOSED,29308.32,MWh,1,DISCLOSED,"29,308.32",MWh,1,"Total combined energy consumption6 (MWh) 29,308.32",16,16 17 32,1,1,0,PASS,PASS,PASS,PASS,1,,a
+9906,E6,,DISCLOSED,210800,tonnes,1,DISCLOSED,210800.00,tonnes/person,0,"Water consumption (tonnes) 210,800.00",16,16 17 32,1,1,0,PASS,FAIL,PASS,PASS,0,R2,b
+9906,S1,,DISCLOSED,1847,persons,1,DISCLOSED,"1,847",Persons,1,"Total number 
+of employees
+Total number of employees
+Persons
+1,847",21,21 25 33,1,1,0,PASS,PASS,PASS,PASS,1,,a
+9906,S3,,DISCLOSED,0,persons,1,DISCLOSED,0,,1,"Number and rate of work-related fatalities in 2022
+0",23,23 25 33,1,1,0,PASS,PASS,PASS,PASS,1,,a

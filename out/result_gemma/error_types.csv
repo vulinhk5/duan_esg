@@ -1,0 +1,156 @@
+﻿report_id,indicator_id,group,label_value,label_unit,d_value,d_unit,failed_rules,d_page,evidence,error_type,explanation
+0003,E1,D_sai_lot_qua,1830000,tonnes CO2e,"2,503,000",tCO2e,,20,"Our total scope 1 and 2 carbon emissions in 2022 were 2,503,000 tCO2e",,
+0003,E2,D_sai_lot_qua,673000,tonnes CO2e,"2,503,000",tCO2e,,20,"Our total scope 1 and 2 carbon emissions in 2022 were 2,503,000 tCO2e",,
+0003,S3,D_sai_bi_chan,1,Number,0,(0),R2,44,"Fatalities 5) Number (per 1,000,000 work-hours) 0 (0)",sai_don_vi,"Giá trị 1 đúng nhưng model lấy đơn vị của tỷ lệ ""(per 1,000,000 work-hours)"" thay vì ""Number"" (số ca). Số 0.02 trong ngoặc mới là tỷ lệ. R2 chặn đúng vì đơn vị không khớp."
+01070,S3,loai_nham,0,persons,0,Number of person,R3,49,"Number of work-related fatalities occurred in each of the past three years including the reporting year
+Number of work-related fatalities
+Number of person
+0",,"Giá trị model trả đúng nhãn. Đơn vị model chép nguyên văn là ""Number of person"" (nhãn: persons) nhưng verify_eval.py chưa có alias nên R2 loại nhầm. Cách sửa: thêm alias vào bảng đơn vị."
+01530,E2,loai_nham,51660.09,tonnes CO2e,51660.09,Ton of CO2 equivalent,R3,71,"Scope 2 GHG emissions
+Ton of CO2 equivalent
+51660.09",,"Giá trị model trả đúng nhãn. Đơn vị model chép nguyên văn là ""Ton of CO2 equivalent"" (nhãn: tonnes CO2e) nhưng verify_eval.py chưa có alias nên R2 loại nhầm. Cách sửa: thêm alias vào bảng đơn vị."
+01530,E5,D_sai_lot_qua,,,"52,875.43",MWh,,70,"Power consumption (indirect energy)
+MWh
+51,489.08
+65,584.92
+52,875.43",lay_thanh_phan_thay_tong,"Nhãn là NOT_DISCLOSED (báo cáo chỉ liệt kê điện, khí, hơi nước, xăng dầu theo nhiều đơn vị, không có tổng). Model lấy dòng điện mua ngoài 52,875.43 MWh làm tổng năng lượng; evidence ghép tiêu đề trang bị lặp nên R3 chặn."
+01681,E2,D_sai_bi_chan,18842.52,Tonnes CO2e,"72,057.20",Tonnes CO2e,R3,40,"Total Greenhouse Gas Emissions (Scope 1 & Scope 2)
+72,057.20",,"Giá trị model trả đúng nhãn. Trong text gốc, giữa số năm 2022 và đơn vị còn các số của cột 2021/2020; model bỏ chúng và nối thẳng số với đơn vị nên evidence không liền mạch nguyên văn; R3 loại nhầm."
+01681,E6,D_sai_lot_qua,368767.02,Tonnes,"180,763.12",Tonnes,,40,"Wastewater Discharge
+Wastewater Processed
+180,763.12",retrieval_miss,"Dòng tổng lượng nước (368,767.02) không có trong text của context (trang 40 chỉ còn chú thích về nước). Model lấy nhầm dòng Total Energy Consumption 89,585.29 mWh cho chỉ tiêu nước; R2 (đơn vị mWh không phải thể tích) và R3 chặn. Lẽ ra phải trả NOT_DISCLOSED."
+01880,E1,D_sai_lot_qua,524.25,tCO2e,6,tCO2e,,39,"Direct greenhouse gas emissions (Scope 1 emissions)
+6
+524.25
+tCO2e",loi_dinh_dang_so,"Chú thích số 6 (superscript) đứng ngay trước 524.25 trong text (""...(Scope 1 emissions)\n6\n524.25"") nên model đọc thành 6524.25. R4 chặn vì số không khớp evidence."
+01880,S3,D_sai_bi_chan,0,Person,29,,R4,50,"B2.1
+Number and rate of work-related fatalities occurred in each of the past three years including the reporting 
+year.",,"Giá trị model trả đúng nhãn. Evidence model chọn chỉ là dòng tiêu đề chỉ mục (HKEX KPI ""B2.1 ... fatalities""), không có chữ số nên R4 loại nhầm; giá trị 0 lấy từ bảng khác cùng báo cáo. Model còn ghi trang 96 (số trang của mục chỉ mục), không phải trang được lấy về."
+0775,E6,D_sai_bi_chan,2074,'000 m3,2074,m3,R4,48,"During the year, the Group’s operations consumed 2,074,000 m3 water",,"Giá trị model trả đúng nhãn. Evidence ""2021\n2,947\n2022\n2,074"" do model ghép lại từ nhiều dòng rời rạc của bảng, không phải đoạn liền mạch trong text; R3 loại nhầm."
+0775,S1,D_sai_lot_qua,1334,persons,1252,,,54,"Full-time: 1,252",retrieval_miss,"Nhãn 1,334 nằm ở trang 70 không được lấy về (chỉ có trang 54, 56, 71). Model lấy 1,252 là số nhân viên toàn thời gian ở trang 54 (chỉ một phần của tổng). Evidence nguyên văn nên lọt qua verifier."
+08328,S1,D_sai_bi_chan,518,persons,27,,R3|R4,28,"As at 31 December 2022, the age distribution of the employees of the Group was mainly in the age group of 21-40, mainly comprising male employees, which was similar to that of last year. Based on the total number of staff on 31 December 2022, the overall employee turnover rate for the year was about 59% (2021: 70%).",retrieval_miss,"Trang 26 chứa tổng nhân viên (518) không được lấy về (chỉ có trang 28, 33, 35). Model lấy 295 là số ""lost days"" ở trang 33 và dẫn câu về giờ đào tạo làm evidence, số 295 không có trong evidence nên R4 chặn."
+0857,S1,D_sai_bi_chan,39.84,10000 persons,107-108,"(10,000)",R2|R4,116,"The number of employees disclosed herein refers to the registered personnel employed by PetroChina Company Limited in 2022 who have signed labor contracts with the company, excluding labor dispatch, seasonal employment, temporary employment, and third-party personnel.",retrieval_miss,"Số 39.84 (đơn vị 10,000 người) không có trong context; trang 116 chỉ có phần giải thích ""Number of employees (10,000)"". Model đọc ""10,000"" trong ngoặc đơn vị thành giá trị. Lẽ ra phải trả NOT_DISCLOSED."
+1177,E5,D_sai_bi_chan,543982.98,MWh,"4,248,253.6",KWh,R3,6,"During 2022 the total renewable energy consumption of the Group amounted to 4,248,253.6 KWh",,
+1446,E1,loai_nham,4401,tonnes CO2e,4401,tonnes of CO2-e,R3,43,"Scope 1: Direct GHG emissions14  (tonnes of CO2-e) 2022 4,401",,Giá trị model trả đúng nhãn. Evidence bỏ qua chú thích và các cột ở giữa nên không liền mạch nguyên văn; R3 loại nhầm. Trang model dẫn (43) khác trang nhãn (49) nên có thể nhãn dùng số trang in còn pipeline dùng chỉ số trang PDF; cần kiểm tra.
+1446,E2,loai_nham,7543,tonnes CO2e,7543,tonnes of CO2-e,R3,43,"Scope 2: Energy indirect GHG emissions15 (tonnes of CO2-e) 2022 7,543",,
+1446,E5,loai_nham,31242,MWh,"31,242",MWh,R3,51,"Total Energy Consumption
+31,242",,
+1446,S3,loai_nham,0,persons,0,null,R2,51,"Number of work-related fatalities
+0",,"Giá trị model trả đúng nhãn. Evidence ""Number of work-related fatalities\n2022\n0"" ghép các dòng không liền kề; R3 loại nhầm. Trang model dẫn (53) khác trang nhãn (51), có thể do lệch số trang."
+1518,E1,bo_sot,874,tonnes CO2eq,,,R1,,,,
+1518,E2,bo_sot,4145,tonnes CO2eq,,,R1,,,,
+1925,E2,loai_nham,2053,t CO2e,"2,053",t CO2e,R3,13,"Scope 2 – Energy Indirect Emissions 					2,053 				1,947",,
+1925,E5,loai_nham,13220,GJ,13220,GJ,R3,13,"Total Energy Consumption
+GJ
+2022
+13,220",,
+1952,E2,D_sai_bi_chan,592.34,tCO2e,592. 34,tCO2e.,R2|R4,9,"Scope 2
+Energy indirect emissions
+Purchased electricity
+592. 34",,"Giá trị model trả đúng nhãn. Text gốc in ""592. 34"" (có khoảng trắng sau dấu chấm), nên số không parse/khớp token 592.34; R4 loại nhầm. Cần chuẩn hoá khoảng trắng trong số."
+1952,E5,D_sai_bi_chan,1019517,kWh,"1,019,517","Kilowatt-hour (""kWh"")",R2,12,"The total energy consumption of the Group was 1,019,517 Kilowatt-hour (“kWh”),",loi_chuan_hoa_don_vi,"Giá trị 1,019,517 khớp nhãn; đơn vị ""Kilowatt-hour"" chỉ là tên đầy đủ của kWh. Nhiều khả năng verify_eval.py chưa có alias này nên bị tính sai và R2 chặn. Cần kiểm tra bảng alias đơn vị; lỗi nằm ở verifier chứ không ở model."
+2219,E5,loai_nham,5579.72,MWh,"5,579.72",MWh,R3,26,"Total energy consumption
+MWh
+2021
+2022
+Total energy consumption
+5,579.72",,
+2219,E6,loai_nham,101868.4,m3,"101,868.40",m3,R3,26,"Total water consumption
+m3
+2021 
+2022
+Total water consumption
+ m3
+50,497.50
+101,868.40",,"Giá trị model trả đúng nhãn. Evidence ""Water consumption / Total water consumption / m3 / 2022 / 101,868.40"" ghép các dòng không liền kề trong text; R3 loại nhầm."
+2678,E1,loai_nham,100833,tCO2e,"100,833",tCO2e,R3,23,"2022
+100,833
+59,682
+15,557
+tCO2e
+範疇一：直接排放",,
+2678,S1,loai_nham,23472,persons,23472,,R3,59,"As of 31 December 2022, the total number of employees of the subsidiaries within the scope of the ESG Report was: Full-time 23,472",,"Giá trị model trả đúng nhãn. Evidence là câu ""As of 31 December 2022, ... was: 23,472"" nhưng trong text con số 23,472 không đứng liền ngay sau câu đó (có đoạn khác xen giữa); model nối lại nên R3 loại nhầm."
+2678,S3,loai_nham,0,persons,0,people,R3,68,二零二零年至二零二二年，本集團無因工亡故人數。,,"Giá trị model trả đúng nhãn. Evidence tiếng Trung ""二零二零年至二零二二年，本集團無因工亡故人數"" có trên trang 68 nhưng model dẫn trang 82, nên R3 fail; câu diễn đạt 0 bằng chữ ""無"" nên R4 cũng fail."
+3686,E5,D_sai_bi_chan,47707.78,GJ,"47,707.78",Gigajoule,R2,62,"Total energy consumption
+Gigajoule
+47,707.78",loi_chuan_hoa_don_vi,"Giá trị 47,707.78 khớp nhãn; đơn vị ""Gigajoule"" chỉ là tên đầy đủ của GJ. Nhiều khả năng verify_eval.py chưa có alias này nên bị tính sai và R2 chặn. Lỗi nằm ở verifier chứ không ở model."
+3759,E1,D_sai_lot_qua,19261.36,tCO2e,"183,166.48",tCO2e,,91,"Total GHG emissions (Scope 1 + Scope 2) 
+tCO2e 183,166.48",,
+3759,E6,loai_nham,1710203.52,tonnes,"1,710,203.52",tonnes,R3,99,"Total water consumption
+t tonnes
+2022
+1,710,203.52",,
+3869,S1,loai_nham,3265,persons,"3,265",all full-time,R2,20,"As of 31 December 2022, the total number of employees in the reporting scope was 3,265, all full-time.",,
+3933,E1,bo_sot,965987,tonnes CO2e,,,R1,,,nham_chi_tieu,"Model lấy 522 (số nằm trong khối chất thải nguy hại ngay trước bảng GHG trong text) và dẫn dòng mục lục làm evidence nên R2/R3/R4 chặn. Nhãn 965,987 nằm ở cùng trang 94 nhưng là nhãn suy ra từ txt nên cần đối chiếu PDF."
+3933,E2,loai_nham,247666,tonnes CO2e,"247,666",tones of CO2e,R2|R3,94,"Scope 2 – energy indirect emission 247,666",nham_chi_tieu,"Model lấy 280,070 kWh (điện mua ngoài, đại lượng tiêu thụ) thay vì phát thải Scope 2 (247,666 tCO2e) ở trang 94. R2 chặn vì kWh không phải đơn vị phát thải. Nhãn suy ra từ txt, cần đối chiếu PDF."
+3933,E5,D_sai_bi_chan,3256904,MWh,280070,kWh,R3,95,"Total direct and/or indirect energy consumption (e.g. electricity, gas or oil) by type (in thousands of kWh) and intensity (e.g. per unit of production, per facility). 280,070",lay_thanh_phan_thay_tong,"Model chỉ lấy 280,070 kWh (điện mua ngoài). Nhãn 3,256,904 MWh là tổng tự cộng (2,976,834 trực tiếp + 280,070 gián tiếp), không in nguyên văn trong báo cáo; evidence 946 ký tự không nguyên văn nên R3/R4 chặn. Nên xem lại nhãn."
+3933,E6,D_sai_bi_chan,4970837,m3,"13,286,551",cubic meters,R3,73,"Amount of Water
+(Cubic Metre)
+2022
+13,286,551",chon_nham_nguon,"Model lấy 13,286,551 m3 từ bảng ở trang 73 (cột đầu), trong khi nhãn 4,970,837 nằm ở bảng ""Total consumption"" trang 95; số 13,286,551 cũng xuất hiện cạnh đó nên rất dễ nhầm. Nhãn suy ra từ txt nên cần đối chiếu PDF."
+6078,E2,loai_nham,23263.3,tCO2e,"23,263.3",tCO2e,R3,18,"Table 1 — Total Emissions of the Group by Category in FY20226
+Scope 24 
+(Indirect Emissions from 
+Energy Consumption)
+tCO2e
+23,263.3",,
+6078,E5,loai_nham,49288,thousand kWh,"49,288.0",Thousand kWh,R3,22,"Table 2 — Total Consumption of Major Resources by the Group in FY20223
+Total
+Thousand kWh
+49,288.0",,"Giá trị model trả đúng nhãn. Evidence dài 435 ký tự, dựng lại cả bảng Table 2 nhưng bỏ/đổi thứ tự một số ô nên không nguyên văn; R3 loại nhầm. Nên yêu cầu evidence ngắn (dòng ""Total ... 49,288.0"")."
+6078,E6,loai_nham,882510,m3,"882,510",m3,R3,22,"Table 2 — Total Consumption of Major Resources by the Group in FY20223
+Water
+Water
+m3
+882,510",,
+6823,E1,loai_nham,3866,tCO2e,"3,866",tCO2e,R3,60,"3,866 tCO2e",,
+6823,E5,loai_nham,1169348,GJ,1169348,GJ,R3,59,"Total energy consumption
+GJ
+2020
+2021
+2022
+Change 
+(2022 vs 
+2021)
+1,311,591
+1,284,223
+1,169,348 
+-8.95%",,
+6855,E5,loai_nham,12652192.95,kWh,"12,652,192.95",kWh,R3,44,"Table: Energy Consumption and Greenhouse Gas Emissions of 
+Ascentage Pharma in 2021 and 2022
+Total integrated energy consumption6
+1,357,862.89
+12,652,192.95
+kWh",lay_thanh_phan_thay_tong,"Model lấy ""Total electricity consumption"" 7,152,347.39 kWh thay vì ""Total integrated energy consumption"" 12,652,192.95 kWh (cùng trang 44). Evidence nguyên văn, đơn vị khớp nên lọt qua verifier."
+6855,S1,D_sai_lot_qua,580,person,613,person,,71,"Total number of employees
+613",sai_cot_nam,"Dòng ""Total number of employees 613 580 person"" có hai cột; thứ tự cột là 2021 rồi 2022. Model lấy cột đầu (613 = 2021) thay vì cột cuối 580 (2022). R3 chặn vì evidence xếp lại không nguyên văn."
+6855,S3,loai_nham,0,person,0,person,R3,72,"Number of work-related fatalities
+0
+person",,
+698,E2,D_sai_lot_qua,176771.38,tonnes CO2e,"182,143.65",tonnes CO2e,,75,"Total GHG emissions (Scope 1 and 2) Tonnes CO2e
+182,143.65",,
+8035,E1,D_sai_bi_chan,888280,kgCO2e,"888,280",kg,R2,22,"Scope 1
+CO2e (kg)
+888,280",sai_don_vi,"Giá trị 888,280 đúng, báo cáo in đơn vị ""CO2e (kg)"" nhưng model chỉ trả ""kg"", làm mất CO2e nên không khớp kgCO2e; R2 chặn. Có thể thêm quy tắc ""kg"" kèm CO2e hoặc yêu cầu model chép đơn vị đầy đủ."
+8035,E2,loai_nham,685357,kgCO2e,"685,357",CO2e (kg),R3,22,"Table 3-3: Emissions
+Unit
+FY2022
+FY2022 
+Intensity
+FY2021
+FY2021 
+Intensity
+GHG Emissions
+CO2e (kg)
+1,573,637
+9,654
+1,621,865
+8,911
+Scope 2
+CO2e (kg)
+685,357
+4,205
+661,405
+3,634",sai_don_vi,"Giá trị 685,357 đúng, báo cáo in đơn vị ""CO2e (kg)"" nhưng model chỉ trả ""kg"", làm mất CO2e nên không khớp kgCO2e; R2 chặn."
+8035,E6,loai_nham,6352,m3,"6,352",m3,R3,12,"Total Water Consumed: 6,352 m3",,
+9906,E6,loai_nham,210800,tonnes,210800.00,tonnes/person,R2,16,"Water consumption (tonnes) 210,800.00",,
