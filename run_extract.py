@@ -63,9 +63,19 @@ def cmd_pages(pdfs):
             print(f"  CANH BAO: {rid} co ve la anh chup, can doi bao cao khac.")
 
 
-def retrieve(pages, iid):
+def build_index(pages):
+    """Chi so BM25 cua mot bao cao; dung chung cho 6 chi so (truoc day dung lai 6 lan moi bao cao).
+    Tra ve None neu khong trang nao co chu: BM25Okapi chia cho do dai trung binh nen se bi ZeroDivisionError."""
     from rank_bm25 import BM25Okapi
-    bm = BM25Okapi([tok(t) for t in pages])
+    docs = [tok(t) for t in pages]
+    return BM25Okapi(docs) if any(docs) else None
+
+
+def retrieve(pages, iid, bm=None):
+    """3 trang diem cao nhat theo thu tu trang. Ket qua khong doi so voi ban cu (cung BM25, cung cach xep)."""
+    bm = build_index(pages) if bm is None else bm
+    if bm is None:  # PDF anh chup, khong co lop van ban: lay vai trang dau de ghi nhan, cmd_pages da canh bao
+        return list(range(min(TOP_PAGES, len(pages))))
     q = tok(INDICATORS[iid][0] + " " + INDICATORS[iid][1])
     sc = bm.get_scores(q)
     top = sorted(range(len(pages)), key=lambda i: -sc[i])[:TOP_PAGES]
@@ -109,7 +119,7 @@ def call_ollama(model, prompt):
                 "messages": [{"role": "user", "content": prompt}],
                 "options": {**OPTIONS, **GEN_LIMIT}})
             if r.status_code != 200:
-                print(f"DEBUG HTTP {r.status_code}: {r.text}", flush=True)
+                print(f"  HTTP {r.status_code}: {r.text[:300]}", flush=True)
             if r.status_code == 500 and "token repeat limit" in r.text:
                 print("  Mo hinh lap token -> ghi dau ra rong", flush=True)
                 return {"message": {"content": ""}, "error": r.text}
@@ -183,11 +193,12 @@ def cmd_run(a):
     with open(a.out, "a", encoding="utf-8", newline="\n") as f:
         for rid in a.ids:
             pages = all_pages[rid]
+            bm = build_index(pages)
             for iid in INDICATORS:
                 n += 1
                 if (rid, iid) in done:
                     continue
-                idx = retrieve(pages, iid)
+                idx = retrieve(pages, iid, bm)
                 ctx = build_context(pages, idx)
                 cut = chars_cut(pages, idx)
                 prompt = PROMPT.format(name=INDICATORS[iid][0], iid=iid, context=ctx)

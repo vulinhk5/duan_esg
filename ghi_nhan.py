@@ -1,5 +1,11 @@
-# Ghi 60 nhan nhap vao labels.csv (file cu duoc giu o labels_cu.csv)
-import os, shutil
+# Ghi 60 nhan nhap (10 bao cao dau) vao mot file CSV MOI.
+# Truoc day script nay ghi de thang len labels.csv (nay co 168 dong) va ghi de ca labels_cu.csv o lan chay thu hai,
+# nen chay nham la mat nhan. Gio:
+#   - khong bao gio ghi de file da co (tru khi them --force);
+#   - --force luon luu ban sao co dau thoi gian (labels.csv.2025-01-31T12-00-00.bak), khong ghi de ban sao cu.
+# Dung:  python ghi_nhan.py nhan_nhap.csv
+import argparse, datetime, os, shutil, sys
+
 DATA = """report_id,indicator_id,status,value,unit,page,note
 698,E1,DISCLOSED,5372.27,tonnes CO2e,75,Direct emissions (Scope 1) 2022
 698,E2,DISCLOSED,176771.38,tonnes CO2e,75,Indirect emissions (Scope 2) 2022
@@ -62,9 +68,28 @@ DATA = """report_id,indicator_id,status,value,unit,page,note
 9906,S1,DISCLOSED,1847,persons,21,Total number of employees 2022
 9906,S3,DISCLOSED,0,persons,23,Work-related fatalities 2022
 """
-if os.path.exists("labels.csv"):
-    shutil.copyfile("labels.csv", "labels_cu.csv")
-with open("labels.csv", "w", encoding="utf-8", newline="") as f:
-    f.write(DATA)
-import verify_eval
-print("Da ghi labels.csv:", len(verify_eval.read_labels("labels.csv")), "nhan hop le")
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Ghi 60 nhan nhap vao mot file CSV, khong ghi de nhan co san.")
+    ap.add_argument("out", help="file CSV dich (khuyen nghi: nhan_nhap.csv, KHONG phai labels.csv)")
+    ap.add_argument("--force", action="store_true", help="cho phep ghi de file da co (van luu ban sao co dau thoi gian)")
+    a = ap.parse_args()
+    if os.path.exists(a.out):
+        if not a.force:
+            sys.exit(f"{a.out} da ton tai. Khong ghi de. Dung ten khac hoac them --force (se luu ban sao truoc).")
+        stamp = datetime.datetime.now().strftime("%Y-%m-%dT%H-%M-%S")
+        backup, k = f"{a.out}.{stamp}.bak", 1
+        while os.path.exists(backup):  # hai lan --force trong cung mot giay van khong de len ban sao truoc
+            k += 1
+            backup = f"{a.out}.{stamp}-{k}.bak"
+        shutil.copyfile(a.out, backup)
+        print("Da luu ban sao:", backup)
+    with open(a.out, "w", encoding="utf-8", newline="\n") as f:
+        f.write(DATA)
+    import verify_eval
+    print("Da ghi", a.out, "-", len(verify_eval.read_labels(a.out)), "nhan hop le")
+
+
+if __name__ == "__main__":
+    main()

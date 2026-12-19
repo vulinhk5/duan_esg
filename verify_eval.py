@@ -272,8 +272,9 @@ def canonical_value(value_raw, unit_raw, iid):
     return number * scale * factor
 
 
-def checks(rec, parsed):
-    """Tra ve {R1..R4: True/False/None}. None = khong ap dung (D khong dua ra gia tri)."""
+def checks(rec, parsed, r3_slack=None):
+    """Tra ve {R1..R4: True/False/None}. None = khong ap dung (D khong dua ra gia tri).
+    r3_slack=None -> dung hang so R3_SLACK (mac dinh, chat nhu v1)."""
     iid = rec["indicator_id"]
     res = {"R1": (parsed is not None and all(k in parsed for k in FIELDS)
                   and parsed["disclosure_status"] in STATUSES and parsed["indicator_id"] == iid)}
@@ -284,7 +285,7 @@ def checks(rec, parsed):
     res["R2"] = number is not None and unit_info(parsed.get("unit_raw"), iid)[1]
     ev = str(parsed.get("evidence") or "")
     segments = re.split(r"(?m)^\[PAGE \d+\]$", rec.get("context", ""))  # khong ghep qua hai trang
-    res["R3"] = r3_ok(ev, segments)
+    res["R3"] = r3_ok(ev, segments, r3_slack)
     res["R4"] = number is not None and r4_ok(parsed.get("value_raw"), number, ev)
     return res
 
@@ -350,7 +351,7 @@ def read_raw(path):
 
 
 # ---------------- danh gia ----------------
-def evaluate(records, labels):
+def evaluate(records, labels, r3_slack=None):
     """Moi cap mot dong: nhan, dau ra cua D, ket qua tung luat, D dung/sai."""
     rows = []
     for rec in records:
@@ -377,7 +378,7 @@ def evaluate(records, labels):
             "retrieved_pages": " ".join(map(str, rec.get("retrieved_pages", []))),
             "d_emits": emits, "d_correct": correct,
             "d_missed": bool(not excluded and lab["status"] == "DISCLOSED" and not emits),
-            "checks": checks(rec, parsed),
+            "checks": checks(rec, parsed, r3_slack),
         })
     return rows
 
@@ -409,7 +410,8 @@ def metrics(rows, rules=RULES):
     }
 
 
-def summarize(rows, labels, records):
+def summarize(rows, labels, records, r3_slack=None):
+    r3_slack = R3_SLACK if r3_slack is None else r3_slack
     summary = {"V_full": metrics(rows)}
     for r in RULES:  # chi dung 1 luat
         summary["only_" + r] = metrics(rows, (r,))
@@ -427,7 +429,7 @@ def summarize(rows, labels, records):
     summary["D_missed"] = sum(1 for r in rows if r["d_missed"])
     summary["model"] = records[0].get("model")
     summary["model_digest"] = records[0].get("model_digest")
-    summary["verifier"] = {"version": VERIFIER_VERSION, "r3_slack": R3_SLACK}
+    summary["verifier"] = {"version": VERIFIER_VERSION, "r3_slack": r3_slack}
     return summary
 
 
@@ -452,17 +454,18 @@ def write_per_pair(path, rows):
         w.writerows(out)
 
 
-def main(raw_path, label_path, out_dir):
+def main(raw_path, label_path, out_dir, r3_slack=None):
+    r3_slack = R3_SLACK if r3_slack is None else r3_slack  # khong con sua bien toan cuc: tham so di thang xuong cac ham
     records, labels = read_raw(raw_path), read_labels(label_path)
-    rows = evaluate(records, labels)
-    summary = summarize(rows, labels, records)
+    rows = evaluate(records, labels, r3_slack)
+    summary = summarize(rows, labels, records, r3_slack)
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2, ensure_ascii=False)
     write_per_pair(os.path.join(out_dir, "per_pair.csv"), rows)
 
     v, ex = summary["V_full"], summary["excluded"]
-    print(f"Verifier v{VERIFIER_VERSION}, R3_SLACK={R3_SLACK}")
+    print(f"Verifier v{VERIFIER_VERSION}, R3_SLACK={r3_slack}")
     print(f"N={v['N']}  loai: AMBIGUOUS={ex['AMBIGUOUS']}, NOT_APPLICABLE={ex['NOT_APPLICABLE']}, "
           f"khong co nhan={ex['NO_LABEL']}")
     print(f"a={v['a']} b={v['b']} c={v['c']} d={v['d']}  (a+b+c+d = so gia tri D dua ra)")
@@ -484,5 +487,4 @@ if __name__ == "__main__":
     ap.add_argument("--r3-slack", type=int, default=R3_SLACK,
                     help="R3 cua so: so token du toi da (vi du 30). Mac dinh %(default)s = chi doan lien mach nhu v1")
     a = ap.parse_args()
-    R3_SLACK = a.r3_slack
-    main(a.raw_outputs, a.labels, a.out_dir)
+    main(a.raw_outputs, a.labels, a.out_dir, a.r3_slack)

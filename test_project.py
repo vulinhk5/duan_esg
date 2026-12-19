@@ -8,6 +8,7 @@ va so so dem voi ket qua tinh tay. Khong dung den du lieu cua du an.
 import contextlib, csv, io, json, os, re, shutil, sys, tempfile, threading, unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import ghi_nhan as G
 import run_extract as R
 import verify_eval as V
 
@@ -208,6 +209,54 @@ class V2Fixes(unittest.TestCase):
         self.assertFalse(V.r3_ok(skipped, [page]))                                       # khong tham so -> mac dinh (chat)
 
 
+class Retrieval(unittest.TestCase):
+    PAGES = ["intro", "Scope 1 direct greenhouse gas emissions tCO2e 100", "water m3",
+             "Scope 2 indirect energy emissions tCO2e 50", "staff headcount"]
+
+    def test_shared_index_gives_same_pages(self):
+        bm = R.build_index(self.PAGES)
+        for iid in R.INDICATORS:
+            self.assertEqual(R.retrieve(self.PAGES, iid), R.retrieve(self.PAGES, iid, bm), iid)
+
+    def test_pages_without_text_do_not_crash(self):
+        self.assertIsNone(R.build_index(["", "  ", "!!!"]))
+        self.assertEqual(R.retrieve(["", "", "", ""], "E1"), [0, 1, 2])
+        self.assertEqual(R.retrieve([""], "E1"), [0])
+
+
+class GhiNhan(unittest.TestCase):
+    def run_main(self, *args):
+        argv, sys.argv = sys.argv, ["ghi_nhan.py", *args]
+        try:
+            return quiet(G.main)
+        finally:
+            sys.argv = argv
+
+    def test_never_overwrites_real_labels(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "labels.csv")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("nhan that\n")
+            self.assertRaises(SystemExit, self.run_main, path)
+            with open(path, encoding="utf-8") as f:
+                self.assertEqual(f.read(), "nhan that\n")
+            self.run_main(path, "--force")
+            self.run_main(path, "--force")  # lan hai trong cung mot giay: khong de len ban sao dau
+            backups = sorted(n for n in os.listdir(tmp) if n.endswith(".bak"))
+            self.assertEqual(len(backups), 2)
+            contents = []
+            for n in backups:
+                with open(os.path.join(tmp, n), encoding="utf-8") as f:
+                    contents.append(f.read())
+            self.assertIn("nhan that\n", contents)  # nhan goc con nguyen
+
+    def test_draft_labels_are_valid(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "nhan_nhap.csv")
+            self.run_main(path)
+            self.assertEqual(len(V.read_labels(path)), 60)
+
+
 class EndToEnd(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -262,6 +311,15 @@ class EndToEnd(unittest.TestCase):
 
     def test_summary_records_verifier_version(self):
         self.assertEqual(self.summary["verifier"], {"version": V.VERIFIER_VERSION, "r3_slack": V.R3_SLACK})
+
+    def test_r3_slack_is_a_parameter_not_a_global(self):
+        """Truoc day __main__ gan thang vao bien toan cuc R3_SLACK; gio tham so di xuong tung ham."""
+        before = V.R3_SLACK
+        quiet(V.main, "raw.jsonl", "labels.csv", "result_slack", 30)
+        self.assertEqual(V.R3_SLACK, before)  # goi V.main khong lam doi trang thai module
+        with open("result_slack/summary.json", encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["verifier"], {"version": V.VERIFIER_VERSION, "r3_slack": 30})
+        self.assertEqual(self.summary["verifier"]["r3_slack"], before)
 
     def test_resume_after_truncated_line(self):
         with open("raw.jsonl", encoding="utf-8") as f:

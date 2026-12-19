@@ -1,0 +1,748 @@
+diff --git a/README.md b/README.md
+index 6d426fe..a43cc07 100644
+--- a/README.md
++++ b/README.md
+@@ -1,26 +1,57 @@
+ # Kiểm chứng đầu ra LLM cho trích xuất chỉ số ESG
+ 
++Pipeline: PDF báo cáo ESG → văn bản theo trang → BM25 chọn 3 trang → LLM chạy local (Ollama) trích 6 chỉ số
++(E1 Scope 1, E2 Scope 2, E5 năng lượng, E6 nước, S1 nhân sự, S3 tử vong lao động) → 4 luật kiểm chứng R1–R4.
++Câu hỏi nghiên cứu: lớp kiểm chứng (V) làm tăng độ chính xác so với đầu ra thô (D) bao nhiêu, và đánh đổi bao nhiêu độ phủ.
++
+ ## Các file
+ | File | Việc |
+ |---|---|
+ | `run_extract.py` | PDF → văn bản theo trang; BM25 chọn 3 trang; gọi LLM; lưu đầu ra thô |
+-| `verify_eval.py` | Luật R1–R4 (**v2**, xem cuối file); D so với V; `summary.json`, `per_pair.csv` |
++| `verify_eval.py` | Luật R1–R4 (**v2.0**, xem cuối file); D so với V; `summary.json`, `per_pair.csv` |
+ | `make_report.py` | Bảng 1–6, Hình 1, file phân loại lỗi |
+-| `colab_run.ipynb` | Các ô chạy trên Colab (Bước 7–8) |
+-| `test_project.py` | Tự kiểm thử trên dữ liệu giả (không cần GPU) |
+-| `mau/` | File trống: chép `labels.csv` và `notes/` ra thư mục dự án **nếu bạn chưa có** |
++| `colab_run_qwen.ipynb`, `colab_run_gemma.ipynb` | Các ô chạy trên Colab (qwen2.5:14b-instruct, gemma3:12b) |
++| `test_project.py` | Tự kiểm thử trên dữ liệu giả (không cần GPU), 28 bài |
++| `ghi_nhan.py` | Ghi 60 nhãn nháp ra một CSV **mới**; không bao giờ ghi đè `labels.csv` |
++| `labels.csv` | 168 nhãn (28 báo cáo × 6 chỉ số) |
++| `reports/`, `pages/`, `pages.zip` | PDF gốc, văn bản theo trang (`pages.zip` là bản nén của `pages/`) |
++| `out/raw_outputs_{qwen,gemma}.jsonl` | Đầu ra thô của 28 báo cáo; `out/raw_pilot_*.jsonl`: 2 báo cáo pilot (00241, 00570) |
++| `out/result_gemma/` | Kết quả của gemma3:12b (khớp với file thô cùng tên) |
++| `out/result_qwen_7b_cu/` | Kết quả **cũ** của qwen2.5:7b-instruct; file thô của lần chạy đó không còn trong repo (xem bên dưới) |
++| `ollama_*.log` | Log Ollama của hai lần chạy |
++| `mau/` | **File mẫu trống** (`labels.csv`, `notes/reports_list.csv`, `notes/tuning_log.md`); chép ra thư mục dự án nếu chưa có |
+ 
+ ## Thứ tự chạy (PowerShell, đã kích hoạt .venv)
+ ```
+ pip install -r requirements.txt
+-python test_project.py                      # phải thấy OK
++python test_project.py                      # phải thấy OK (28 bài)
+ Get-ChildItem reports\*.pdf | ForEach-Object { python run_extract.py pages $_.FullName }
+-python run_extract.py run --model thu --ids rep01 --out out\dry.jsonl --dry
+-# Colab: pilot -> khóa cấu hình -> 10 báo cáo test (xem colab_run.ipynb)
+-python verify_eval.py out\raw_outputs.jsonl labels.csv out\result
+-python make_report.py out\result            # điền out\result\error_types.csv rồi chạy lại
++python run_extract.py run --model thu --ids 0003 --out out\dry.jsonl --dry
++# Colab: pilot -> khóa cấu hình -> chạy 28 báo cáo (xem colab_run_*.ipynb)
++python verify_eval.py out\raw_outputs_gemma.jsonl labels.csv out\result_gemma
++python make_report.py out\result_gemma --reports mau\notes\reports_list.csv   # điền out\result_gemma\error_types.csv rồi chạy lại
++```
++`mau\notes\reports_list.csv` hiện chỉ có dòng tiêu đề, nên Bảng 1 dựng tạm từ `pages/` (chỉ có report_id và số trang).
++Trước khi sửa nhãn ở Bước 11.2, chép thư mục kết quả thành `..._nhan_goc` để có số trước và sau.
++
++## Kết quả đã có trong repo (đọc từ `summary.json`, verifier v2.0, R3 chặt)
++| Thư mục | Mô hình, mã băm | a | b | c | d | Acc_out D → V | Coverage D → V | EBR | FRR |
++|---|---|---|---|---|---|---|---|---|---|
++| `out/result_gemma` | gemma3:12b, `b92b218582c5` | 111 | 26 | 9 | 13 | 86,2% → 92,5% | 98,1% → 74,1% | 59,1% | 19,0% |
++| `out/result_qwen_7b_cu` | qwen2.5:7b-instruct, `845dbda0ea48` | 102 | 37 | 5 | 18 | 85,8% → 95,3% | 100% → 66,0% | 78,3% | 26,6% |
++
++N = 162 cặp (161 `DISCLOSED` + 1 `NOT_DISCLOSED`; 5 `AMBIGUOUS` và 1 `NOT_APPLICABLE` bị loại).
++
++**Cảnh báo về qwen.** `out/raw_outputs_qwen.jsonl` và `colab_run_qwen.ipynb` dùng **qwen2.5:14b-instruct** (`7cdf5a0187d5`),
++còn kết quả qwen cũ trong repo là của **qwen2.5:7b-instruct**. Hai thứ này không phải cùng một lần chạy, nên kết quả qwen cũ
++không thể sinh lại từ file thô đang có. Bản README trước đây còn gán bộ số 102/37/5/18 cho gemma; coi `summary.json` là nguồn đúng.
++Để có kết quả qwen khớp với file thô:
+ ```
+-Trước khi sửa nhãn ở Bước 11.2, chép `out\result` thành `out\result_nhan_goc` để có số trước và sau.
++python verify_eval.py out\raw_outputs_qwen.jsonl labels.csv out\result_qwen
++python make_report.py out\result_qwen --reports mau\notes\reports_list.csv
++```
++(Chưa chạy trong đợt sửa này; xem mục "Việc còn lại".) Các số 90/49/5/18 (v1) và 124/15/8/15 (R3 cửa sổ 30) từng nằm trong
++README cũ nhưng không có file nào kèm theo trong repo, nên đã bỏ khỏi bảng; không dùng làm kết quả.
+ 
+ ## Quy ước tính số (mục 9 của kế hoạch)
+ - N = số cặp có nhãn DISCLOSED hoặc NOT_DISCLOSED.
+@@ -31,10 +62,20 @@ Trước khi sửa nhãn ở Bước 11.2, chép `out\result` thành `out\result
+ - Đơn vị lạ của D: so theo con số, R2 loại. Cần xem cột `d_unit_known` trong `per_pair.csv`.
+ - Số thứ tự bảng theo mục 10 của kế hoạch (khác đôi chút so với Bước 11.4 của hướng dẫn).
+ 
+-## Thay đổi so với bản mã đầu tiên
+-Prompt, từ khóa BM25, `TOP_PAGES`, `MAX_CHARS`, tham số mô hình: **giữ nguyên**.
++## Luật R1–R4 và những gì chúng đo
++R1: JSON đọc được, đủ 6 trường, đúng chỉ số. R2: giá trị là số, đơn vị thuộc danh sách của chỉ số. R3: trích dẫn nằm trong
++một trang của ngữ cảnh. R4: số có mặt trong trích dẫn. Cả bốn luật kiểm tra **giá trị có bám vào văn bản được đưa cho mô hình
++hay không**, không kiểm tra giá trị có đúng chỉ số, đúng năm, đúng phạm vi hay không. Vì vậy chúng chặn tốt giá trị bịa và
++trích dẫn bịa, nhưng để lọt lỗi lấy sai thành phần thay vì tổng, sai cột năm, trượt retrieval (các lỗi này nằm trong c).
++Trong 13 ca lỗi của gemma đã phân loại thủ công, không ca nào là giá trị bịa hay trích dẫn bịa (`error_types.csv`); 9 ca còn lại chưa phân loại.
++
++Hiệu quả lọc của gemma: 39 giá trị bị loại (b+d), chỉ 13 thật sự sai (33%), trong khi tỷ lệ sai nền của D là 22/159 (13,8%).
++Riêng R3 loại nhầm 23/137 giá trị đúng (Bảng 4), chủ yếu vì PDF xuất bảng vỡ dòng nên trích dẫn "liền mạch" khó thỏa.
++
++## Thay đổi của `verify_eval.py` so với bản mã đầu tiên (v1 → v2.0)
++Bản v1 (`legacy/verify_eval_v1.py` mà README cũ nhắc tới) không có trong repo; số v1 nếu cần phải lấy từ báo cáo cũ.
+ 
+-`verify_eval.py` (làm thay đổi kết quả):
++v1 → v2 (làm thay đổi kết quả):
+ 1. Giá trị của D được tính kể cả khi trượt R1 (sai chỉ số, thiếu trường). Trước đây bị bỏ qua nên R1 không bao giờ chặn được lỗi nào.
+ 2. Giá trị không phải số (ví dụ "about 500") tính là D sai. Trước đây bị bỏ qua.
+ 3. R4 không còn nhân 1.000 / 1.000.000 (giá trị bịa "1000" từng lọt nhờ chữ số trong "Scope 1"); bỏ chữ số dính chữ (CO2e, m3).
+@@ -43,72 +84,60 @@ Prompt, từ khóa BM25, `TOP_PAGES`, `MAX_CHARS`, tham số mô hình: **giữ
+ 6. R3 không cho ghép trích dẫn qua hai trang; chuẩn hóa ký tự PDF (CO₂, m³).
+ 7. Đọc được CSV của Excel (BOM, dấu `;`); thêm a, b, c, d vào `summary.json`.
+ 
+-`run_extract.py`: chạy tiếp an toàn sau khi bị ngắt, không trộn kết quả thử / mô hình / prompt khác, ghi mã băm mô hình, ngày chạy, số token.
++Sửa sau khi đã xem bộ test (v2.0):
++1. Bí danh đơn vị gặp thật: "Ton of CO2 equivalent", "Ton of carbon dioxide", "ton", "Number of person"; đơn vị tiếng Trung
++   (立方米, 噸, 千瓦時, 萬 = ×10⁴ ...).
++2. Chữ hoa/thường: chỉ `Mt` là megatấn; `MT`/`mt` coi là đơn vị lạ; `ML` = megalit, `mL`/`ml` = millilit.
++3. R4: số 0 nói bằng chữ ("zero", "did not have any … fatalities", 無 …) được chấp nhận; "No." (viết tắt Number) và dòng tiêu đề chỉ mục thì không.
++   Nhận "592. 34" và số in dính nhau "CO2e9,241.310,424.4".
++4. R3 cửa sổ (tùy chọn `--r3-slack N`): chấp nhận evidence mà mọi token đều có trong cùng một trang và nằm trong một cửa sổ ngắn.
++   **Không bật mặc định** vì có đánh đổi: trên bộ test cũ nhận lại thêm giá trị đúng nhưng để lọt thêm giá trị sai
++   (01880 E5, 3933 E6, 6855 S1 theo ghi chép cũ; chưa tái lập được vì không còn file thô tương ứng).
++5. `summary.json` ghi `verifier.version` và `r3_slack`; `tables.md` ghi lại phiên bản và có khoảng tin cậy Wilson 95%.
++
++**Lưu ý phương pháp.** Các sửa của v2.0 được tìm ra khi đọc các ca "loại nhầm" của chính bộ test, nên số v2 là **thăm dò (post hoc)**,
++không thay thế số v1. Muốn dùng v2 làm kết quả chính cần một bộ test mới chưa xem. Khoảng tin cậy Wilson coi các cặp độc lập,
++nhưng 6 chỉ số của cùng một báo cáo tương quan nên khoảng thật rộng hơn.
++
++Chạy tùy chọn R3 cửa sổ:
++```
++python verify_eval.py out\raw_outputs_gemma.jsonl labels.csv out\result_gemma_r3w30 --r3-slack 30
++```
++
++## Thay đổi của `run_extract.py`
++Prompt, từ khóa BM25, `TOP_PAGES`, `MAX_CHARS`, tham số mô hình: **giữ nguyên**. Chạy tiếp an toàn sau khi bị ngắt, không trộn kết quả
++thử / mô hình / prompt khác, ghi mã băm mô hình, ngày chạy, số token, số ký tự bị cắt (`chars_cut`).
+ 
+ ## Cần nêu trong báo cáo
+ - R3 yêu cầu trích dẫn dài ít nhất 6 ký tự chữ-số.
+-- R4 đòi đúng con số: báo cáo ghi "nil"/"zero" mà LLM trả 0 sẽ bị loại.
+-- `num_ctx=8192` có thể không đủ cho 3 trang nhiều số. Chạy `--dry` để xem ước lượng token; nếu có cảnh báo, quyết định **trước khi khóa** và ghi vào `tuning_log.md`.
+-
+-## Bản v2 của `verify_eval.py` (sửa sau khi đã xem bộ test)
+-
+-**Lưu ý phương pháp.** Các lỗi dưới đây được tìm ra khi đọc 49 ca "loại nhầm" của bộ test, nên số v2 là
+-**thăm dò (post hoc)**, không thay thế số v1. Muốn dùng v2 làm kết quả chính cần một bộ test mới chưa xem.
+-
+-Nội dung sửa:
+-1. **Bí danh đơn vị gặp thật**: "Ton of CO2 equivalent", "Ton of carbon dioxide", "ton", "Number of person". Đơn vị tiếng Trung
+-   (立方米, 噸, 千瓦時, 萬 = ×10⁴ ...): v1 xóa hết ký tự CJK nên đơn vị thành chuỗi rỗng và bị R2 loại.
+-2. **Chữ hoa/thường**: v1 hạ chữ thường nên `MT CO2e` (tấn) bị hiểu là megatấn (×10⁶) và `ml` (millilit) là megalit (×10³).
+-   v2: chỉ `Mt` là megatấn; `MT`/`mt` coi là đơn vị lạ (R2 loại; nếu nằm trong nhãn thì chương trình dừng);
+-   `ML` = megalit, `mL`/`ml` = millilit. Không ca nào của bộ test hiện tại bị ảnh hưởng.
+-3. **R4**: số 0 nói bằng chữ ("zero", "did not have any … fatalities", 無 …) được chấp nhận; "No." (viết tắt Number)
+-   và dòng tiêu đề chỉ mục thì không. Nhận được "592. 34" (khoảng trắng sau dấu chấm) và số in dính nhau
+-   "CO2e9,241.310,424.4".
+-4. **R3 cửa sổ (tùy chọn `--r3-slack N`)**: chấp nhận evidence mà mọi token đều có trong cùng một trang và nằm trong
+-   một cửa sổ ngắn. **Không bật mặc định** vì có đánh đổi (bảng dưới).
+-5. `summary.json` ghi `verifier.version` và `r3_slack`; `tables.md` ghi lại phiên bản và có khoảng tin cậy Wilson 95%.
++- R4 đòi đúng con số: báo cáo ghi "nil"/"zero" mà LLM trả 0 sẽ bị loại (v2.0 nhận một số cách nói 0 bằng chữ).
++- `num_ctx=8192` **đủ** cho cả hai lần chạy: log Ollama cho `n_tokens` lớn nhất là 5.157 (qwen) và 5.318 (gemma), không dòng nào `truncated = 1`.
++  Tuy vậy `MAX_CHARS=6000` vẫn cắt trang ở 23/168 prompt của mỗi lần chạy (cột `chars_cut`).
+ 
+-| Bản | a | b | c | d | Acc_out V | Coverage V | EBR | FRR |
+-|---|---|---|---|---|---|---|---|---|
+-| qwen (đóng băng, `out/result/`) | 90 | 49 | 5 | 18 | 94,7% | 58,6% | 78,3% | 35,3% |
+-| gemma, R3 chặt (mặc định, `out/result_v2/`) | 102 | 37 | 5 | 18 | 95,3% | 66,0% | 78,3% | 26,6% |
+-| v2, R3 cửa sổ 30 (`out/result_v2_r3w30/`) | 124 | 15 | 8 | 15 | 93,9% | 81,5% | 65,2% | 10,8% |
++## Đợt sửa ngày 19/12
++- **Mã:** `verify_eval.py` không còn gán biến toàn cục `R3_SLACK` trong `__main__` (tham số `r3_slack` đi thẳng xuống `main`/`evaluate`/`checks`/`summarize`);
++  `run_extract.py` dựng chỉ số BM25 một lần cho mỗi báo cáo (kết quả chọn trang không đổi) và không còn `ZeroDivisionError` với PDF không có lớp văn bản;
++  bỏ dòng in `DEBUG`; `ghi_nhan.py` không còn ghi đè `labels.csv`. Thêm 5 bài kiểm thử hồi quy (tổng 28 bài, đều qua).
++- **Dữ liệu và tài liệu:** `mau/labels.csv` trả về mẫu trống (trước đó là bản sao của `labels.csv`); `out/result_qwen` đổi tên thành `out/result_qwen_7b_cu`
++  để khỏi nhầm với file thô qwen2.5:14b; `tuning_log.md` bỏ họ tên và đường dẫn cá nhân; README viết lại cho khớp với file thật.
++- **Repo:** `.venv` đã bỏ khỏi chỉ mục git (`git rm -r --cached .venv`); file vẫn còn trên đĩa và được `.gitignore` chặn.
++  Lịch sử git cũ vẫn chứa `.venv` (~600 MB) cho đến khi viết lại lịch sử (ví dụ `git filter-repo --path .venv --invert-paths`)
++  hoặc tạo repo mới.
+ 
+-D (không kiểm chứng): Acc_out 85,8%, Coverage 100%. Các mục 1–3 chỉ nhận lại giá trị đúng (c giữ nguyên 5). Mục 4 nhận
+-lại thêm giá trị đúng nhưng để lọt thêm 3 giá trị sai: 01880 E5 (evidence chỉ là dòng "Electricity", không phải tổng năng
+-lượng), 3933 E6 (evidence là dãy số trần, không có tên chỉ tiêu) và 6855 S1 (613 thay vì 580). R3 chặt chặn chúng vì
+-evidence không liền mạch, chứ không phải vì phát hiện được lỗi ngữ nghĩa. Từ slack 10 đến 50 kết quả gần như phẳng,
+-nên con số 30 không nhạy.
++## Việc còn lại (cần dữ liệu, LLM hoặc người dán nhãn; mã không tự sửa được)
++- Sinh lại `out/result_qwen` từ `raw_outputs_qwen.jsonl` (lệnh ở trên) và phân loại lỗi cho kết quả đó.
++- 9 ca lỗi của gemma chưa có `error_type` trong `out/result_gemma/error_types.csv`; nhiều ca loại nhầm chưa có `explanation`.
++- `mau/notes/reports_list.csv` rỗng: điền mã cổ phiếu, công ty, ngành, quy mô để Bảng 1 đầy đủ.
++- **Mô hình hầu như không trả `NOT_DISCLOSED`** (qwen 2/168, gemma 0/168) và chỉ 1/162 nhãn là `NOT_DISCLOSED` (01530 E5), nên khả năng
++  "bịa khi báo cáo không công bố" gần như chưa được đo. Ba ca `AMBIGUOUS` "không có tổng" (0003 E5, E6, S1) nên xem lại
++  theo quy tắc của prompt; cần thêm báo cáo thực sự không công bố chỉ số.
++- Cột `page` của nhãn là số trang in, còn pipeline dùng chỉ số trang PDF (chỉ 122/161 nhãn có trang nằm trong 3 trang được lấy, theo ghi chép cũ).
++  Thêm cột `pdf_page` nếu muốn đo retrieval theo trang.
++- Một số nhãn suy ra từ lớp văn bản trích (ví dụ 3933 E2) nên cùng nguồn với dữ liệu mô hình nhìn thấy; cần đối chiếu với PDF.
++- BM25 dùng `[a-z0-9]+` và truy vấn tiếng Anh nên không tìm được đoạn tiếng Trung. Sửa cần đổi truy vấn → chạy lại LLM và khóa lại cấu hình.
++- Ký tự "t" thừa do model chép dấu tab (1177, 3869): thay tab bằng khoảng trắng khi dựng ngữ cảnh sẽ sửa, nhưng đổi prompt nên phải chạy lại toàn bộ.
++- `mau/notes/tuning_log.md` chưa được điền (giờ khóa cấu hình, SHA256 lúc khóa, nhãn đã sửa sau khi xem đầu ra). Các ô này do người nghiên cứu điền.
++- Một mô hình mỗi lần chạy, một prompt, nhãn do một người; 6 chỉ số trong cùng báo cáo không độc lập.
+ 
+-Chạy lại:
+-```
+-python legacy\verify_eval_v1.py out\raw_outputs.jsonl labels.csv out\result_v1_kiemtra   # phải trùng out\result\summary.json
+-python verify_eval.py out\raw_outputs.jsonl labels.csv out\result_v2
+-python verify_eval.py out\raw_outputs.jsonl labels.csv out\result_v2_r3w30 --r3-slack 30
+-copy out\result\error_types.csv out\result_v2\error_types.csv   # giữ phân loại thủ công
+-python make_report.py out\result_v2
+-```
+-`make_report.py` không còn để trống Bảng 1: nếu chưa có `notes/reports_list.csv` thì dựng tạm từ `pages/`
+-(chỉ report_id và số trang). Bảng 5 gộp tên đồng nghĩa (`sai_cot_nam`→`nham_nam_cot`, `nham_chi_tieu`→`nham_chi_so`).
+-
+-### Chưa sửa (cần dán nhãn lại hoặc chạy lại LLM)
+-- **Mô hình không bao giờ trả `NOT_DISCLOSED`** (168/168 lần `DISCLOSED`) và chỉ 1/162 nhãn là `NOT_DISCLOSED`, nên
+-  khả năng "bịa khi báo cáo không công bố" gần như chưa được đo. Ba ca `AMBIGUOUS` "không có tổng" (0003 E5, E6, S1) nên
+-  gán `NOT_DISCLOSED` theo đúng quy tắc của prompt; cần thêm báo cáo thực sự không công bố chỉ số.
+-- Cột `page` của nhãn là số trang in, còn pipeline dùng chỉ số trang PDF (chỉ 122/161 nhãn có trang nằm trong 3 trang
+-  được lấy). Thêm cột `pdf_page` nếu muốn đo retrieval theo trang.
+-- BM25 dùng `[a-z0-9]+` và truy vấn tiếng Anh nên không tìm được đoạn tiếng Trung. Sửa cần đổi truy vấn → chạy lại.
+-- `MAX_CHARS=6000` cắt im lặng: 23/168 prompt có trang bị cắt, 2 giá trị đúng nằm trong phần bị cắt
+-  (01681 E6, 3933 E5). `run_extract.py` giờ ghi `chars_cut` và cảnh báo, **không** đổi prompt hay tham số.
+-- Ký tự "t" thừa do model chép dấu tab (1177, 3869): thay tab bằng khoảng trắng khi dựng ngữ cảnh sẽ sửa, nhưng đổi
+-  prompt nên phải chạy lại toàn bộ và khóa lại cấu hình.
+-- Một mô hình, một prompt; nhãn do một người; 6 chỉ số trong cùng báo cáo không độc lập (khoảng tin cậy thật rộng hơn).
+-
+-### Dọn repo
+-`.gitignore` đã thêm, nhưng các file đã được theo dõi vẫn còn trong lịch sử git cho đến khi bỏ theo dõi:
+-```
+-git rm -r --cached .venv
+-git commit -m "Ngung theo doi .venv"
+-```
+ Báo cáo song ngữ: id có số 0 đứng đầu (`0775`, `01070`) sẽ bị Excel xóa số 0 khi lưu CSV; `verify_eval.py` sẽ báo
+-"label_without_output" nếu điều đó xảy ra, nhưng nên mở CSV bằng cách nhập cột `report_id` dạng văn bản.
++"label_without_output" nếu điều đó xảy ra, nên mở CSV bằng cách nhập cột `report_id` dạng văn bản.
+diff --git a/ghi_nhan.py b/ghi_nhan.py
+index bb002c8..d584218 100644
+--- a/ghi_nhan.py
++++ b/ghi_nhan.py
+@@ -1,5 +1,11 @@
+-# Ghi 60 nhan nhap vao labels.csv (file cu duoc giu o labels_cu.csv)
+-import os, shutil
++# Ghi 60 nhan nhap (10 bao cao dau) vao mot file CSV MOI.
++# Truoc day script nay ghi de thang len labels.csv (nay co 168 dong) va ghi de ca labels_cu.csv o lan chay thu hai,
++# nen chay nham la mat nhan. Gio:
++#   - khong bao gio ghi de file da co (tru khi them --force);
++#   - --force luon luu ban sao co dau thoi gian (labels.csv.2025-01-31T12-00-00.bak), khong ghi de ban sao cu.
++# Dung:  python ghi_nhan.py nhan_nhap.csv
++import argparse, datetime, os, shutil, sys
++
+ DATA = """report_id,indicator_id,status,value,unit,page,note
+ 698,E1,DISCLOSED,5372.27,tonnes CO2e,75,Direct emissions (Scope 1) 2022
+ 698,E2,DISCLOSED,176771.38,tonnes CO2e,75,Indirect emissions (Scope 2) 2022
+@@ -62,9 +68,28 @@ DATA = """report_id,indicator_id,status,value,unit,page,note
+ 9906,S1,DISCLOSED,1847,persons,21,Total number of employees 2022
+ 9906,S3,DISCLOSED,0,persons,23,Work-related fatalities 2022
+ """
+-if os.path.exists("labels.csv"):
+-    shutil.copyfile("labels.csv", "labels_cu.csv")
+-with open("labels.csv", "w", encoding="utf-8", newline="") as f:
+-    f.write(DATA)
+-import verify_eval
+-print("Da ghi labels.csv:", len(verify_eval.read_labels("labels.csv")), "nhan hop le")
++
++
++def main():
++    ap = argparse.ArgumentParser(description="Ghi 60 nhan nhap vao mot file CSV, khong ghi de nhan co san.")
++    ap.add_argument("out", help="file CSV dich (khuyen nghi: nhan_nhap.csv, KHONG phai labels.csv)")
++    ap.add_argument("--force", action="store_true", help="cho phep ghi de file da co (van luu ban sao co dau thoi gian)")
++    a = ap.parse_args()
++    if os.path.exists(a.out):
++        if not a.force:
++            sys.exit(f"{a.out} da ton tai. Khong ghi de. Dung ten khac hoac them --force (se luu ban sao truoc).")
++        stamp = datetime.datetime.now().strftime("%Y-%m-%dT%H-%M-%S")
++        backup, k = f"{a.out}.{stamp}.bak", 1
++        while os.path.exists(backup):  # hai lan --force trong cung mot giay van khong de len ban sao truoc
++            k += 1
++            backup = f"{a.out}.{stamp}-{k}.bak"
++        shutil.copyfile(a.out, backup)
++        print("Da luu ban sao:", backup)
++    with open(a.out, "w", encoding="utf-8", newline="\n") as f:
++        f.write(DATA)
++    import verify_eval
++    print("Da ghi", a.out, "-", len(verify_eval.read_labels(a.out)), "nhan hop le")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/mau/labels.csv b/mau/labels.csv
+index 6b6ebf0..6056dcf 100644
+--- a/mau/labels.csv
++++ b/mau/labels.csv
+@@ -1,169 +1 @@
+ report_id,indicator_id,status,value,unit,page,note
+-698,E1,DISCLOSED,5372.27,tonnes CO2e,75,Direct emissions (Scope 1) 2022
+-698,E2,DISCLOSED,176771.38,tonnes CO2e,75,Indirect emissions (Scope 2) 2022
+-698,E5,DISCLOSED,350925.51,MWh,75,Total energy consumption 2022
+-698,E6,DISCLOSED,2474068.09,m3,72,Total water consumption 2022
+-698,S1,DISCLOSED,17680,persons,35,17680 employees as of 31 Dec 2022; other workers 2682 not included
+-698,S3,DISCLOSED,1,persons,41,Number of work-related fatalities 2022; also stated on page 40
+-0775,E1,DISCLOSED,30517,tonne CO2e,68,Scope 1 2022 (column on the right)
+-0775,E2,DISCLOSED,16363,tonne CO2e,68,Scope 2 2022
+-0775,E5,DISCLOSED,164910,'000 kWh,68,Total energy consumption 2022
+-0775,E6,DISCLOSED,2074,'000 m3,69,Water consumption 2022
+-0775,S1,DISCLOSED,1334,persons,70,Number of employees 2022; in-scope entities only
+-0775,S3,DISCLOSED,0,persons,71,Fatalities of full-time employees 2022
+-01070,E1,DISCLOSED,7672,tCO2e,48,Scope 1 2022
+-01070,E2,DISCLOSED,80873,tCO2e,48,Scope 2 2022
+-01070,E5,DISCLOSED,181248,MWh,48,Total energy consumption 2022
+-01070,E6,DISCLOSED,801186,m3,49,Total water consumption 2022
+-01070,S1,DISCLOSED,24694,persons,49,Total number of employees 2022
+-01070,S3,DISCLOSED,0,persons,49,Work-related fatalities 2022
+-1518,E1,DISCLOSED,874,tonnes CO2eq,20,Direct emissions (Scope 1) 2022
+-1518,E2,DISCLOSED,4145,tonnes CO2eq,20,Indirect emissions (Scope 2) 2022
+-1518,E5,DISCLOSED,7789542,kWh,21,Total energy consumption 2022
+-1518,E6,DISCLOSED,56525,cubic metres,21,Water consumption 2022
+-1518,S1,DISCLOSED,1246,persons,27,Total number of employees 2022
+-1518,S3,DISCLOSED,0,persons,29,Work-related fatalities 2022
+-2678,E1,DISCLOSED,100833,tCO2e,23,Scope 1 2022
+-2678,E2,DISCLOSED,1322323,tCO2e,23,Scope 2 2022
+-2678,E5,DISCLOSED,2578566,MWh,34,Total energy consumption 2022
+-2678,E6,DISCLOSED,9050271,Tonne,35,Total water consumption 2022
+-2678,S1,DISCLOSED,23472,persons,59,Male 11489 + Female 11983; subsidiaries within ESG report scope
+-2678,S3,DISCLOSED,0,persons,68,Zero work-related fatalities 2020 to 2022 (stated in text)
+-3869,E1,DISCLOSED,2470.49,tCO2e,11,Scope 1 2022
+-3869,E2,DISCLOSED,15402.70,tCO2e,11,Scope 2 2022
+-3869,E5,DISCLOSED,24776.03,MWh,15,Total energy consumption 2022
+-3869,E6,DISCLOSED,419718.00,m3,16,Water consumption 2022
+-3869,S1,DISCLOSED,3265,persons,20,Total employees as of 31 Dec 2022
+-3869,S3,DISCLOSED,0,persons,21,Zero work-related fatalities for three years (stated in text)
+-6823,E1,DISCLOSED,3866,tCO2e,60,Scope 1 2022 (columns run 2020 2021 2022)
+-6823,E2,DISCLOSED,157632,tCO2e,60,Scope 2 2022
+-6823,E5,DISCLOSED,1169348,GJ,59,Total energy consumption 2022
+-6823,E6,DISCLOSED,328670,m3,60,Total water consumption 2022; major operations with individual meters
+-6823,S1,DISCLOSED,16015,persons,62,Total workforce 2022 headcount
+-6823,S3,DISCLOSED,0,persons,65,Work-related fatalities 2022
+-8035,E1,DISCLOSED,888280,kgCO2e,22,Scope 1 FY2022; printed as CO2e (kg)
+-8035,E2,DISCLOSED,685357,kgCO2e,22,Scope 2 FY2022; printed as CO2e (kg)
+-8035,E5,DISCLOSED,5415457,kWh,25,Table 3-7; summary page 12 swaps this with GHG
+-8035,E6,DISCLOSED,6352,m3,25,Water FY2022
+-8035,S1,DISCLOSED,179,persons,31,Total number of full-time employees FY2022
+-8035,S3,DISCLOSED,0,persons,28,Work-related fatalities FY2022
+-08328,E1,DISCLOSED,112.3,tonne of CO2e,13,Direct emissions 2022
+-08328,E2,DISCLOSED,9241.3,tonne of CO2e,13,Indirect emissions 2022
+-08328,E5,DISCLOSED,22478.5,MWh,17,Total energy consumption 2022
+-08328,E6,DISCLOSED,116766.9,tonne,17,Total water consumption 2022
+-08328,S1,DISCLOSED,518,persons,26,Employees as at 31 Dec 2022
+-08328,S3,DISCLOSED,0,persons,33,No work-related fatalities (stated in text)
+-9906,E1,DISCLOSED,2871.31,tonnes,15,Scope 1 2022; Henan Honliv Hospital only
+-9906,E2,DISCLOSED,8649.40,tonnes,15,Scope 2 2022
+-9906,E5,DISCLOSED,29308.32,MWh,16,Total combined energy consumption 2022
+-9906,E6,DISCLOSED,210800,tonnes,16,Water consumption 2022 (not water discharge)
+-9906,S1,DISCLOSED,1847,persons,21,Total number of employees 2022
+-9906,S3,DISCLOSED,0,persons,23,Work-related fatalities 2022
+-1446,E1,DISCLOSED,4401,tonnes CO2e,49,Direct emissions (Scope 1) 2022
+-1446,E2,DISCLOSED,7543,tonnes CO2e,49,Indirect emissions (Scope 2) 2022
+-1446,E5,DISCLOSED,31242,MWh,49,Total energy consumption 2022
+-1446,E6,DISCLOSED,279594,m3,49,Total water consumption 2022
+-1446,S1,DISCLOSED,864,persons,50,Total number of employees 2022
+-1446,S3,DISCLOSED,0,persons,51,Number of work-related fatalities 2022
+-0003,E1,DISCLOSED,1830000,tonnes CO2e,46,Scope 1 2022* - bang Key Statistics (pham vi trong va ngoai Hong Kong)
+-0003,E2,DISCLOSED,673000,tonnes CO2e,46,Scope 2 2022*
+-0003,E5,AMBIGUOUS,,,43,Total energy 6371045 GJ chi cho san xuat khi (Towngas); bang p46 liet ke nang luong khac khong co tong
+-0003,E6,AMBIGUOUS,,,43,960505 m3 (p43 khi) va 4.61 trieu m3 (p46 dan khu vuc) la hai pham vi; khong co tong nhom
+-0003,S1,AMBIGUOUS,,,37,Chi co so lieu theo Hong Kong va ngoai Hong Kong theo gioi tinh; khong neu tong
+-0003,S3,DISCLOSED,1,Number,46,Fatalities cua nhan vien 2022 = 1 (0.02); nha thau them 1
+-1177,E1,DISCLOSED,16093.26,tCO2e,45,GHG emissions (Scope 1) 2022
+-1177,E2,DISCLOSED,263917.64,tCO2e,45,GHG emissions (Scope 2) 2022
+-1177,E5,DISCLOSED,543982.98,MWh,45,Comprehensive energy consumption 2022
+-1177,E6,DISCLOSED,3078142.24,Tons,46,Total water consumption 2022
+-1177,S1,DISCLOSED,26272,employees,32,Tong so nhan vien cuoi ky bao cao (26272; 22288 theo hop dong lao dong)
+-1177,S3,DISCLOSED,1,Person,40,Number of work-related fatalities 2022 = 1
+-1515,E1,DISCLOSED,7507.73,Tonnes of CO2 equivalent,24,Direct emissions (Scope 1) cot 2022 (cot dau)
+-1515,E2,DISCLOSED,68146.52,Tonnes of CO2 equivalent,24,Indirect emissions (Scope 2) cot 2022
+-1515,E5,DISCLOSED,89602.78,MWh,29,Total energy consumption cot 2022
+-1515,E6,DISCLOSED,1890450,m3,29,Consumption of fresh water cot 2022
+-1515,S1,DISCLOSED,14533,Person,36,Total number of employees cot 2022
+-1515,S3,DISCLOSED,0,Person,44,Work-related fatalities cot 2022
+-01530,E1,DISCLOSED,7257.23,tonnes CO2e,71,Cot 2022 la cot CUOI (thu tu 2020 2021 2022)
+-01530,E2,DISCLOSED,51660.09,tonnes CO2e,71,Cot 2022 la cot cuoi
+-01530,E5,NOT_DISCLOSED,,,70,Chi liet ke dien khi hoi nuoc xang dau theo nhieu don vi; khong co tong nang luong
+-01530,E6,DISCLOSED,764245.29,tonnes,70,Water consumption cot 2022 (cot cuoi)
+-01530,S1,DISCLOSED,5213,Person,68,Total number of employees cot 2022 (cot cuoi)
+-01530,S3,DISCLOSED,0,Person,68,Work-related death toll cot 2022 = 0 (cot cuoi)
+-01681,E1,DISCLOSED,53214.68,Tonnes CO2e,40,Greenhouse Gas Emissions (Scope 1) cot 2022 (cot dau) - bang trang 76
+-01681,E2,DISCLOSED,18842.52,Tonnes CO2e,40,Greenhouse Gas Emissions (Scope 2) cot 2022
+-01681,E5,DISCLOSED,89585.29,mWh,40,Total Energy Consumption cot 2022 (don vi in la mWh nhung thuc te MWh)
+-01681,E6,DISCLOSED,368767.02,Tonnes,40,Total Water Consumption cot 2022
+-01681,S1,DISCLOSED,3009,Person,41,Total Employees
+-01681,S3,DISCLOSED,0,Person,41,Number of Fatalities - Employee = 0
+-01880,E1,DISCLOSED,524.25,tCO2e,39,Direct GHG emissions (Scope 1)
+-01880,E2,DISCLOSED,13985.59,tCO2e,39,Indirect GHG emissions (Scope 2)
+-01880,E5,DISCLOSED,26146.63,MWh,39,Comprehensive energy consumption
+-01880,E6,DISCLOSED,156564.16,m3,39,Water consumption
+-01880,S1,DISCLOSED,16808,employees,5,Total employees cuoi 2022
+-01880,S3,DISCLOSED,0,Person,36,Chi neu bang van ban: khong co tu vong lien quan cong viec nam 2022
+-1925,E1,DISCLOSED,21,t CO2e,13,Scope 1 Direct Emissions 2022
+-1925,E2,DISCLOSED,2053,t CO2e,13,Scope 2 Energy Indirect Emissions 2022
+-1925,E5,DISCLOSED,13220,GJ,13,Total Energy Consumption 2022
+-1925,E6,DISCLOSED,39731,m3,13,Total Water Consumption 2022
+-1925,S1,DISCLOSED,556,employees,18,Tong nhan vien 31/12/2022 (552 toan thoi gian + 4 ban thoi gian)
+-1925,S3,DISCLOSED,0,Person,15,Chi neu bang van ban: khong co tu vong lien quan cong viec 3 nam
+-1952,E1,NOT_APPLICABLE,,,9,Bao cao neu khong co phat thai truc tiep (Scope 1)
+-1952,E2,DISCLOSED,592.34,tCO2e,9,Scope 2 purchased electricity (tong Scope 3 la 43.12 khong tinh)
+-1952,E5,DISCLOSED,1019517,kWh,12,Total energy consumption (bang cung neu 1019.52 MWh)
+-1952,E6,DISCLOSED,529.9,m3,13,Total water consumption
+-1952,S1,DISCLOSED,365,Person,17,Total number of employees 31/12/2022
+-1952,S3,DISCLOSED,0,Person,22,Number of work-related fatalities 2022 = 0
+-0857,E1,DISCLOSED,119.68,million tCO2e,0,Cot 2022 la cot cuoi (2020 2021 2022); file txt khong co so trang; don vi ngoai bang don vi
+-0857,E2,DISCLOSED,40.88,million tCO2e,0,Cot 2022 la cot cuoi
+-0857,E5,AMBIGUOUS,,,0,6245 (10000 tan than tieu chuan) - khong quy doi duoc sang kWh/MWh/GJ bang bang don vi
+-0857,E6,DISCLOSED,74688,10000 m3,0,Fresh water consumption cot 2022
+-0857,S1,DISCLOSED,39.84,10000 persons,0,Number of employees (10000 nguoi) = 398400
+-0857,S3,DISCLOSED,2,persons,0,Work-related fatalities cot 2022
+-3933,E1,DISCLOSED,965987,tonnes CO2e,0,Scope 1 2022; chi tinh nha may Inner Mongolia (xac minh bang giam phat thai 18% so voi 2021); txt khong co so trang; cot 2022 suy ra - can doi chieu PDF
+-3933,E2,DISCLOSED,247666,tonnes CO2e,0,Scope 2 2022 - can doi chieu PDF
+-3933,E5,DISCLOSED,3256904,MWh,0,Total consumption (Energy Consumption MWh) 2022 = 2976834 truc tiep + 280070 gian tiep
+-3933,E6,DISCLOSED,4970837,m3,0,Total consumption nuoc 2022 (suy ra tu cuong do 135.66 m3/tan san pham) - can doi chieu PDF
+-3933,S1,DISCLOSED,14410,employees,0,As at 31 December 2022 the Group employed 14410 employees
+-3933,S3,DISCLOSED,0,Person,0,Van ban: no work-related fatalities during the Year (bang ghi N/A)
+-8426,E1,DISCLOSED,0,tonnes CO2e,0,Scope 1 emissions 0.00 tonnes CO2-e; pham vi van phong tru so
+-8426,E2,DISCLOSED,409.76,tonnes CO2e,0,Scope 2 emissions
+-8426,E5,DISCLOSED,646.42,MWh,0,Total energy consumption
+-8426,E6,DISCLOSED,3261.71,m3,0,Total water consumption
+-8426,S1,DISCLOSED,1339,employees,0,Group had a total of 1339 employees as at 31 December 2022
+-8426,S3,DISCLOSED,0,Person,0,Number of work-related fatalities 0
+-2393,E1,DISCLOSED,700.88,tonnes CO2e,0,Total GHG Scope 1 2022 (cot dau)
+-2393,E2,DISCLOSED,2304.25,tonnes CO2e,0,Total GHG Scope 2 2022
+-2393,E5,DISCLOSED,3776.84,MWh,0,Total Energy Consumption 2022
+-2393,E6,DISCLOSED,25602.45,m3,0,Total Water Consumption 2022
+-2393,S1,DISCLOSED,506,Person,0,Total number of employees 2022
+-2393,S3,DISCLOSED,0,Person,0,Number of work-related fatalities 0
+-3759,E1,DISCLOSED,19261.36,tCO2e,0,Scope 1: Direct GHG emissions 2022
+-3759,E2,DISCLOSED,163905.13,tCO2e,0,Scope 2: Indirect GHG emissions 2022
+-3759,E5,AMBIGUOUS,,,0,Comprehensive energy consumption 61341.60 tce (tan than tieu chuan) khong quy doi duoc bang bang don vi
+-3759,E6,DISCLOSED,1710203.52,tonnes,0,Total water consumption 2022
+-3759,S1,DISCLOSED,19481,person,0,Total number of employees 2022
+-3759,S3,DISCLOSED,0,Person,0,Number of work-related fatalities 0
+-2219,E1,DISCLOSED,603.84,tons CO2e,30,Scope I GHG emissions (da tru bu dap 1.77 rieng)
+-2219,E2,DISCLOSED,3517.7,tons CO2e,30,Scope II GHG emissions
+-2219,E5,DISCLOSED,5579.72,MWh,26,Total energy consumption 2022 (cot sau 2021 2022)
+-2219,E6,DISCLOSED,101868.4,m3,30,Total water consumption 2022
+-2219,S1,DISCLOSED,2162,Person,31,Total number of employees
+-2219,S3,DISCLOSED,0,Person,32,Number of work-related fatalities 0
+-3686,E1,DISCLOSED,718.52,tonnes CO2e,62,Scope 1 (don vi in: Ton of carbon dioxide)
+-3686,E2,DISCLOSED,5810.32,tonnes CO2e,62,Scope 2
+-3686,E5,DISCLOSED,47707.78,GJ,62,Total energy consumption (Gigajoule)
+-3686,E6,DISCLOSED,163975.22,m3,62,Water consumption (Cubic meter)
+-3686,S1,DISCLOSED,630,Person,63,Total number of employees
+-3686,S3,DISCLOSED,0,Person,64,Number of work-related fatalities 2022 = 0
+-6078,E1,DISCLOSED,1793.4,tCO2e,18,Scope 1 FY2022
+-6078,E2,DISCLOSED,23263.3,tCO2e,18,Scope 2 FY2022
+-6078,E5,DISCLOSED,49288,thousand kWh,22,Table 2 Energy Total
+-6078,E6,DISCLOSED,882510,m3,22,Table 2 Water
+-6078,S1,DISCLOSED,5816,employees,43,Total number of employees at the end of the year
+-6078,S3,DISCLOSED,0,Person,41,Table 5 Number of work-related fatalities 0 0 0
+-6855,E1,DISCLOSED,1329,tCO2e,44,Scope 1 2022 (cot sau: 2021 2022)
+-6855,E2,DISCLOSED,4078.98,tCO2e,44,Scope 2 2022
+-6855,E5,DISCLOSED,12652192.95,kWh,44,Total integrated energy consumption 2022
+-6855,E6,DISCLOSED,94968,tonnes,45,Total water consumption 2022
+-6855,S1,DISCLOSED,580,person,71,Total number of employees 2022
+-6855,S3,DISCLOSED,0,person,72,Number of work-related fatalities 2022 = 0
+diff --git a/mau/notes/tuning_log.md b/mau/notes/tuning_log.md
+index 3a9cf41..1c8665b 100644
+--- a/mau/notes/tuning_log.md
++++ b/mau/notes/tuning_log.md
+@@ -5,10 +5,11 @@
+ |  |  |  |
+ 
+ ## Khóa cấu hình (trước khi chạy test)
++Các ô dưới đây là mẫu của kế hoạch nghiên cứu và **chưa được điền**; người nghiên cứu phải tự điền, không thể suy ra từ repo.
+ - Đã khóa prompt và luật R1–R4 lúc:
+ - SHA256 run_extract.py:
+ - SHA256 verify_eval.py:
+-- Tên mô hình và mã băm (ollama list):
++- Tên mô hình và mã băm (ollama list): xem trường `model`, `model_digest` trong `out/raw_outputs_*.jsonl`
+ - Ngày chạy test:
+ 
+ ## Khóa kết quả
+@@ -20,15 +21,23 @@
+ | report_id | indicator_id | nhãn cũ | nhãn mới | lý do |
+ |---|---|---|---|---|
+ 
+-
+-17/12: Sửa xử lý lỗi trong run_extract.py. Khi Ollama báo "token repeat limit reached", ghi đầu ra rỗng và chạy tiếp. Prompt, mô hình và tham số không đổi. Mã băm mới: …
+-
+-
+-Hash                                                             Path                                
+-----                                                             ----                                
+-163C47714B25365D00C558BE902DC816FC0636D67ECCBB60ED51ABADBD1240BD D:\Users\VU THUY LINH\duan_esg\ou...
+-E5404027E7ACA6B3A1477FAE0CCBC751156028C722C16BF09ABE1204D8162D55 D:\Users\VU THUY LINH\duan_esg\ru...
+-EC3D55130C673B3B6C3D029C2AB364E3C7112DD9CAB59E78F4578FBC676BEC5F D:\Users\VU THUY LINH\duan_esg\ve...
+-
+-
+-1
+\ No newline at end of file
++## Ghi chú thay đổi mã
++17/12: Sửa xử lý lỗi trong run_extract.py. Khi Ollama báo "token repeat limit reached", ghi đầu ra rỗng và chạy tiếp. Prompt, mô hình và tham số không đổi.
++
++Ba mã SHA256 sau được dán vào nhật ký ngày 17/12. Phần đầu tên file bị cắt (`ou...`, `ru...`, `ve...`) nên chỉ đoán được là một file trong `out/`, `run_extract.py` và `verify_eval.py`; đường dẫn đầy đủ (có tên người dùng Windows) đã bị xóa khỏi repo công khai.
++**Không mã nào trùng với bản đã commit** (đã kiểm tra ngày 19/12), tức là chúng thuộc các bản mã cũ hơn và không dùng để đối chiếu bản hiện tại được.
++```
++163C47714B25365D00C558BE902DC816FC0636D67ECCBB60ED51ABADBD1240BD  (ou...)
++E5404027E7ACA6B3A1477FAE0CCBC751156028C722C16BF09ABE1204D8162D55  (ru...)
++EC3D55130C673B3B6C3D029C2AB364E3C7112DD9CAB59E78F4578FBC676BEC5F  (ve...)
++```
++
++## Trạng thái bản mã sau đợt sửa 19/12 (chưa phải khóa kết quả chính thức)
++Chỉ để biết chính xác bản nào đã được kiểm thử (`python test_project.py`: 28 bài đều qua). Thay đổi trong đợt này không đụng prompt, từ khóa BM25, `TOP_PAGES`, `MAX_CHARS` hay tham số mô hình; luật R1–R4 giữ nguyên ngữ nghĩa v2.0, chỉ đổi cách truyền `r3_slack`.
++```
++7f2374f024ccacd84425f4f36054b2e907b9f1a17b549e5917704088a6fc6b01  run_extract.py
++764f143e2b445b18067375f38f18eac0f14a838acb502a3840b78b2dd535c083  verify_eval.py
++937bee483f7812ede963a1adcd2e4515db7b1f0622a19fe7cfd20ab63efd0577  labels.csv
++dae3126d5e6b954621cae3f9c8b549ca65da29f41a15feb9870c4ce08e51f75f  out/raw_outputs_qwen.jsonl   (qwen2.5:14b-instruct)
++498dfaa48066e9e1a427b2c0e73a2bf7e1042eb1c52ea0f28361f0ca0e713523  out/raw_outputs_gemma.jsonl  (gemma3:12b)
++```
+diff --git a/out/result_qwen/error_types.csv b/out/result_qwen_7b_cu/error_types.csv
+similarity index 100%
+rename from out/result_qwen/error_types.csv
+rename to out/result_qwen_7b_cu/error_types.csv
+diff --git a/out/result_qwen/hinh1.png b/out/result_qwen_7b_cu/hinh1.png
+similarity index 100%
+rename from out/result_qwen/hinh1.png
+rename to out/result_qwen_7b_cu/hinh1.png
+diff --git a/out/result_qwen/hinh1b_cot.png b/out/result_qwen_7b_cu/hinh1b_cot.png
+similarity index 100%
+rename from out/result_qwen/hinh1b_cot.png
+rename to out/result_qwen_7b_cu/hinh1b_cot.png
+diff --git a/out/result_qwen/per_pair.csv b/out/result_qwen_7b_cu/per_pair.csv
+similarity index 100%
+rename from out/result_qwen/per_pair.csv
+rename to out/result_qwen_7b_cu/per_pair.csv
+diff --git a/out/result_qwen/summary.json b/out/result_qwen_7b_cu/summary.json
+similarity index 100%
+rename from out/result_qwen/summary.json
+rename to out/result_qwen_7b_cu/summary.json
+diff --git a/out/result_qwen/tables.md b/out/result_qwen_7b_cu/tables.md
+similarity index 100%
+rename from out/result_qwen/tables.md
+rename to out/result_qwen_7b_cu/tables.md
+diff --git a/run_extract.py b/run_extract.py
+index d58a5da..e7f6da8 100644
+--- a/run_extract.py
++++ b/run_extract.py
+@@ -63,9 +63,19 @@ def cmd_pages(pdfs):
+             print(f"  CANH BAO: {rid} co ve la anh chup, can doi bao cao khac.")
+ 
+ 
+-def retrieve(pages, iid):
++def build_index(pages):
++    """Chi so BM25 cua mot bao cao; dung chung cho 6 chi so (truoc day dung lai 6 lan moi bao cao).
++    Tra ve None neu khong trang nao co chu: BM25Okapi chia cho do dai trung binh nen se bi ZeroDivisionError."""
+     from rank_bm25 import BM25Okapi
+-    bm = BM25Okapi([tok(t) for t in pages])
++    docs = [tok(t) for t in pages]
++    return BM25Okapi(docs) if any(docs) else None
++
++
++def retrieve(pages, iid, bm=None):
++    """3 trang diem cao nhat theo thu tu trang. Ket qua khong doi so voi ban cu (cung BM25, cung cach xep)."""
++    bm = build_index(pages) if bm is None else bm
++    if bm is None:  # PDF anh chup, khong co lop van ban: lay vai trang dau de ghi nhan, cmd_pages da canh bao
++        return list(range(min(TOP_PAGES, len(pages))))
+     q = tok(INDICATORS[iid][0] + " " + INDICATORS[iid][1])
+     sc = bm.get_scores(q)
+     top = sorted(range(len(pages)), key=lambda i: -sc[i])[:TOP_PAGES]
+@@ -109,7 +119,7 @@ def call_ollama(model, prompt):
+                 "messages": [{"role": "user", "content": prompt}],
+                 "options": {**OPTIONS, **GEN_LIMIT}})
+             if r.status_code != 200:
+-                print(f"DEBUG HTTP {r.status_code}: {r.text}", flush=True)
++                print(f"  HTTP {r.status_code}: {r.text[:300]}", flush=True)
+             if r.status_code == 500 and "token repeat limit" in r.text:
+                 print("  Mo hinh lap token -> ghi dau ra rong", flush=True)
+                 return {"message": {"content": ""}, "error": r.text}
+@@ -183,11 +193,12 @@ def cmd_run(a):
+     with open(a.out, "a", encoding="utf-8", newline="\n") as f:
+         for rid in a.ids:
+             pages = all_pages[rid]
++            bm = build_index(pages)
+             for iid in INDICATORS:
+                 n += 1
+                 if (rid, iid) in done:
+                     continue
+-                idx = retrieve(pages, iid)
++                idx = retrieve(pages, iid, bm)
+                 ctx = build_context(pages, idx)
+                 cut = chars_cut(pages, idx)
+                 prompt = PROMPT.format(name=INDICATORS[iid][0], iid=iid, context=ctx)
+diff --git a/test_project.py b/test_project.py
+index 4d21266..1f7338c 100644
+--- a/test_project.py
++++ b/test_project.py
+@@ -8,6 +8,7 @@ va so so dem voi ket qua tinh tay. Khong dung den du lieu cua du an.
+ import contextlib, csv, io, json, os, re, shutil, sys, tempfile, threading, unittest
+ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+ 
++import ghi_nhan as G
+ import run_extract as R
+ import verify_eval as V
+ 
+@@ -208,6 +209,54 @@ class V2Fixes(unittest.TestCase):
+         self.assertFalse(V.r3_ok(skipped, [page]))                                       # khong tham so -> mac dinh (chat)
+ 
+ 
++class Retrieval(unittest.TestCase):
++    PAGES = ["intro", "Scope 1 direct greenhouse gas emissions tCO2e 100", "water m3",
++             "Scope 2 indirect energy emissions tCO2e 50", "staff headcount"]
++
++    def test_shared_index_gives_same_pages(self):
++        bm = R.build_index(self.PAGES)
++        for iid in R.INDICATORS:
++            self.assertEqual(R.retrieve(self.PAGES, iid), R.retrieve(self.PAGES, iid, bm), iid)
++
++    def test_pages_without_text_do_not_crash(self):
++        self.assertIsNone(R.build_index(["", "  ", "!!!"]))
++        self.assertEqual(R.retrieve(["", "", "", ""], "E1"), [0, 1, 2])
++        self.assertEqual(R.retrieve([""], "E1"), [0])
++
++
++class GhiNhan(unittest.TestCase):
++    def run_main(self, *args):
++        argv, sys.argv = sys.argv, ["ghi_nhan.py", *args]
++        try:
++            return quiet(G.main)
++        finally:
++            sys.argv = argv
++
++    def test_never_overwrites_real_labels(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            path = os.path.join(tmp, "labels.csv")
++            with open(path, "w", encoding="utf-8") as f:
++                f.write("nhan that\n")
++            self.assertRaises(SystemExit, self.run_main, path)
++            with open(path, encoding="utf-8") as f:
++                self.assertEqual(f.read(), "nhan that\n")
++            self.run_main(path, "--force")
++            self.run_main(path, "--force")  # lan hai trong cung mot giay: khong de len ban sao dau
++            backups = sorted(n for n in os.listdir(tmp) if n.endswith(".bak"))
++            self.assertEqual(len(backups), 2)
++            contents = []
++            for n in backups:
++                with open(os.path.join(tmp, n), encoding="utf-8") as f:
++                    contents.append(f.read())
++            self.assertIn("nhan that\n", contents)  # nhan goc con nguyen
++
++    def test_draft_labels_are_valid(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            path = os.path.join(tmp, "nhan_nhap.csv")
++            self.run_main(path)
++            self.assertEqual(len(V.read_labels(path)), 60)
++
++
+ class EndToEnd(unittest.TestCase):
+     @classmethod
+     def setUpClass(cls):
+@@ -263,6 +312,15 @@ class EndToEnd(unittest.TestCase):
+     def test_summary_records_verifier_version(self):
+         self.assertEqual(self.summary["verifier"], {"version": V.VERIFIER_VERSION, "r3_slack": V.R3_SLACK})
+ 
++    def test_r3_slack_is_a_parameter_not_a_global(self):
++        """Truoc day __main__ gan thang vao bien toan cuc R3_SLACK; gio tham so di xuong tung ham."""
++        before = V.R3_SLACK
++        quiet(V.main, "raw.jsonl", "labels.csv", "result_slack", 30)
++        self.assertEqual(V.R3_SLACK, before)  # goi V.main khong lam doi trang thai module
++        with open("result_slack/summary.json", encoding="utf-8") as f:
++            self.assertEqual(json.load(f)["verifier"], {"version": V.VERIFIER_VERSION, "r3_slack": 30})
++        self.assertEqual(self.summary["verifier"]["r3_slack"], before)
++
+     def test_resume_after_truncated_line(self):
+         with open("raw.jsonl", encoding="utf-8") as f:
+             lines = f.read().splitlines()
+diff --git a/verify_eval.py b/verify_eval.py
+index 3f04c29..635ad64 100644
+--- a/verify_eval.py
++++ b/verify_eval.py
+@@ -272,8 +272,9 @@ def canonical_value(value_raw, unit_raw, iid):
+     return number * scale * factor
+ 
+ 
+-def checks(rec, parsed):
+-    """Tra ve {R1..R4: True/False/None}. None = khong ap dung (D khong dua ra gia tri)."""
++def checks(rec, parsed, r3_slack=None):
++    """Tra ve {R1..R4: True/False/None}. None = khong ap dung (D khong dua ra gia tri).
++    r3_slack=None -> dung hang so R3_SLACK (mac dinh, chat nhu v1)."""
+     iid = rec["indicator_id"]
+     res = {"R1": (parsed is not None and all(k in parsed for k in FIELDS)
+                   and parsed["disclosure_status"] in STATUSES and parsed["indicator_id"] == iid)}
+@@ -284,7 +285,7 @@ def checks(rec, parsed):
+     res["R2"] = number is not None and unit_info(parsed.get("unit_raw"), iid)[1]
+     ev = str(parsed.get("evidence") or "")
+     segments = re.split(r"(?m)^\[PAGE \d+\]$", rec.get("context", ""))  # khong ghep qua hai trang
+-    res["R3"] = r3_ok(ev, segments)
++    res["R3"] = r3_ok(ev, segments, r3_slack)
+     res["R4"] = number is not None and r4_ok(parsed.get("value_raw"), number, ev)
+     return res
+ 
+@@ -350,7 +351,7 @@ def read_raw(path):
+ 
+ 
+ # ---------------- danh gia ----------------
+-def evaluate(records, labels):
++def evaluate(records, labels, r3_slack=None):
+     """Moi cap mot dong: nhan, dau ra cua D, ket qua tung luat, D dung/sai."""
+     rows = []
+     for rec in records:
+@@ -377,7 +378,7 @@ def evaluate(records, labels):
+             "retrieved_pages": " ".join(map(str, rec.get("retrieved_pages", []))),
+             "d_emits": emits, "d_correct": correct,
+             "d_missed": bool(not excluded and lab["status"] == "DISCLOSED" and not emits),
+-            "checks": checks(rec, parsed),
++            "checks": checks(rec, parsed, r3_slack),
+         })
+     return rows
+ 
+@@ -409,7 +410,8 @@ def metrics(rows, rules=RULES):
+     }
+ 
+ 
+-def summarize(rows, labels, records):
++def summarize(rows, labels, records, r3_slack=None):
++    r3_slack = R3_SLACK if r3_slack is None else r3_slack
+     summary = {"V_full": metrics(rows)}
+     for r in RULES:  # chi dung 1 luat
+         summary["only_" + r] = metrics(rows, (r,))
+@@ -427,7 +429,7 @@ def summarize(rows, labels, records):
+     summary["D_missed"] = sum(1 for r in rows if r["d_missed"])
+     summary["model"] = records[0].get("model")
+     summary["model_digest"] = records[0].get("model_digest")
+-    summary["verifier"] = {"version": VERIFIER_VERSION, "r3_slack": R3_SLACK}
++    summary["verifier"] = {"version": VERIFIER_VERSION, "r3_slack": r3_slack}
+     return summary
+ 
+ 
+@@ -452,17 +454,18 @@ def write_per_pair(path, rows):
+         w.writerows(out)
+ 
+ 
+-def main(raw_path, label_path, out_dir):
++def main(raw_path, label_path, out_dir, r3_slack=None):
++    r3_slack = R3_SLACK if r3_slack is None else r3_slack  # khong con sua bien toan cuc: tham so di thang xuong cac ham
+     records, labels = read_raw(raw_path), read_labels(label_path)
+-    rows = evaluate(records, labels)
+-    summary = summarize(rows, labels, records)
++    rows = evaluate(records, labels, r3_slack)
++    summary = summarize(rows, labels, records, r3_slack)
+     os.makedirs(out_dir, exist_ok=True)
+     with open(os.path.join(out_dir, "summary.json"), "w", encoding="utf-8") as f:
+         json.dump(summary, f, indent=2, ensure_ascii=False)
+     write_per_pair(os.path.join(out_dir, "per_pair.csv"), rows)
+ 
+     v, ex = summary["V_full"], summary["excluded"]
+-    print(f"Verifier v{VERIFIER_VERSION}, R3_SLACK={R3_SLACK}")
++    print(f"Verifier v{VERIFIER_VERSION}, R3_SLACK={r3_slack}")
+     print(f"N={v['N']}  loai: AMBIGUOUS={ex['AMBIGUOUS']}, NOT_APPLICABLE={ex['NOT_APPLICABLE']}, "
+           f"khong co nhan={ex['NO_LABEL']}")
+     print(f"a={v['a']} b={v['b']} c={v['c']} d={v['d']}  (a+b+c+d = so gia tri D dua ra)")
+@@ -484,5 +487,4 @@ if __name__ == "__main__":
+     ap.add_argument("--r3-slack", type=int, default=R3_SLACK,
+                     help="R3 cua so: so token du toi da (vi du 30). Mac dinh %(default)s = chi doan lien mach nhu v1")
+     a = ap.parse_args()
+-    R3_SLACK = a.r3_slack
+-    main(a.raw_outputs, a.labels, a.out_dir)
++    main(a.raw_outputs, a.labels, a.out_dir, a.r3_slack)
