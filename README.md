@@ -5,7 +5,6 @@
 |---|---|
 | `run_extract.py` | PDF → văn bản theo trang; BM25 chọn 3 trang; gọi LLM; lưu đầu ra thô |
 | `verify_eval.py` | Luật R1–R4 (**v2**, xem cuối file); D so với V; `summary.json`, `per_pair.csv` |
-| `legacy/verify_eval_v1.py` | Bản v1 **đóng băng**, đúng bản đã tạo `out/result/`. Số liệu báo cáo chính dùng bản này |
 | `make_report.py` | Bảng 1–6, Hình 1, file phân loại lỗi |
 | `colab_run.ipynb` | Các ô chạy trên Colab (Bước 7–8) |
 | `test_project.py` | Tự kiểm thử trên dữ liệu giả (không cần GPU) |
@@ -71,8 +70,8 @@ Nội dung sửa:
 
 | Bản | a | b | c | d | Acc_out V | Coverage V | EBR | FRR |
 |---|---|---|---|---|---|---|---|---|
-| v1 (đóng băng, `out/result/`) | 90 | 49 | 5 | 18 | 94,7% | 58,6% | 78,3% | 35,3% |
-| v2, R3 chặt (mặc định, `out/result_v2/`) | 102 | 37 | 5 | 18 | 95,3% | 66,0% | 78,3% | 26,6% |
+| qwen (đóng băng, `out/result/`) | 90 | 49 | 5 | 18 | 94,7% | 58,6% | 78,3% | 35,3% |
+| gemma, R3 chặt (mặc định, `out/result_v2/`) | 102 | 37 | 5 | 18 | 95,3% | 66,0% | 78,3% | 26,6% |
 | v2, R3 cửa sổ 30 (`out/result_v2_r3w30/`) | 124 | 15 | 8 | 15 | 93,9% | 81,5% | 65,2% | 10,8% |
 
 D (không kiểm chứng): Acc_out 85,8%, Coverage 100%. Các mục 1–3 chỉ nhận lại giá trị đúng (c giữ nguyên 5). Mục 4 nhận
